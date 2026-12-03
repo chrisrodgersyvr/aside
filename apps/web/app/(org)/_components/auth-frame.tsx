@@ -7,10 +7,10 @@ export const authInputClass =
 	"px-5 w-full h-14 text-base leading-6 bg-white rounded-2xl outline-none transition-shadow shadow-[inset_0_0_0_1px_rgba(13,42,27,0.14)] placeholder:text-[#8a968c] focus:shadow-[inset_0_0_0_2px_var(--aside-green)] disabled:opacity-60";
 
 export const authPrimaryClass =
-	"inline-flex justify-center items-center px-8 w-full h-14 text-base font-bold leading-6 rounded-full transition-[filter] bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 disabled:bg-[var(--aside-lime)]/55 disabled:text-[var(--aside-green)]/60 disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aside-page)]";
+	"aside-pill inline-flex justify-center items-center px-8 w-full h-14 text-base font-bold leading-6 rounded-full transition-[filter] bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 disabled:bg-[var(--aside-lime)]/55 disabled:text-[var(--aside-green)]/60 disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aside-page)]";
 
 export const authQuietClass =
-	"inline-flex justify-center items-center px-4 h-11 text-sm font-semibold leading-5 rounded-full transition-colors text-[var(--aside-green)] hover:bg-[#e6ebdf] disabled:text-[var(--aside-ink-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)]";
+	"aside-pill inline-flex justify-center items-center px-4 h-11 text-sm font-semibold leading-5 rounded-full transition-colors text-[var(--aside-green)] hover:bg-[#e6ebdf] disabled:text-[var(--aside-ink-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)]";
 
 export function AuthNotice({
 	children,

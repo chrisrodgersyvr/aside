@@ -162,7 +162,7 @@ const OtpForm = ({
 				type="button"
 				onClick={() => verify.mutate(code.join(""))}
 				disabled={code.some((digit) => !digit) || busy}
-				className="inline-flex justify-center items-center px-8 w-full h-14 text-base font-bold rounded-full bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aside-page)]"
+				className="aside-pill inline-flex justify-center items-center px-8 w-full h-14 text-base font-bold rounded-full bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aside-page)]"
 			>
 				{busy ? "Checking" : "Continue"}
 			</button>

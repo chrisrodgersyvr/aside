@@ -87,7 +87,7 @@ export const NewFolderDialog = ({ open, onOpenChange }: Props) => {
 					<button
 						type="submit"
 						disabled={!canCreate}
-						className="px-7 h-12 text-sm font-bold rounded-full transition-[filter] bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 disabled:bg-[var(--aside-lime)]/55 disabled:text-[var(--aside-green)]/60 disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2"
+						className="aside-pill px-7 h-12 text-sm font-bold rounded-full transition-[filter] bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 disabled:bg-[var(--aside-lime)]/55 disabled:text-[var(--aside-green)]/60 disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2"
 					>
 						{createFolder.isPending ? "Creating" : "Create"}
 					</button>

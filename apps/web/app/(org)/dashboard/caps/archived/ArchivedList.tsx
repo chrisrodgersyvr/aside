@@ -58,7 +58,7 @@ export function ArchivedList({ items }: { items: ArchivedItem[] }) {
 				</div>
 				<Link
 					href="/dashboard/caps"
-					className="inline-flex items-center px-8 h-14 text-base font-bold rounded-full transition-[filter] bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2"
+					className="aside-pill inline-flex items-center px-8 h-14 text-base font-bold rounded-full transition-[filter] bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2"
 				>
 					Back to library
 				</Link>

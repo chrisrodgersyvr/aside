@@ -1269,7 +1269,7 @@ function MediaPlayerError(props: MediaPlayerErrorProps) {
 							type="button"
 							onClick={onRetry}
 							disabled={actionState.retryPending}
-							className="inline-flex gap-2 items-center px-5 h-10 text-sm font-semibold rounded-full bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--aside-lime)]"
+							className="aside-pill inline-flex gap-2 items-center px-5 h-10 text-sm font-semibold rounded-full bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--aside-lime)]"
 						>
 							{actionState.retryPending ? (
 								<Loader2Icon className="animate-spin size-3.5" />

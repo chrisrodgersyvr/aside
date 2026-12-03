@@ -205,7 +205,7 @@ export const ShareHeader = ({
 						<button
 							type="button"
 							onClick={openSharing}
-							className="inline-flex justify-center items-center px-5 h-11 text-sm font-semibold rounded-full bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--aside-lime)]"
+							className="aside-pill inline-flex justify-center items-center px-5 h-11 text-sm font-semibold rounded-full bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--aside-lime)]"
 						>
 							Renew
 						</button>

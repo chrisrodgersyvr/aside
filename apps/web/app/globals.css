@@ -1311,6 +1311,14 @@ footer a {
 	object-fit: cover;
 }
 
+/* Pill buttons (primary lime, secondary dark green, quiet). A pill never
+   shrinks below its label: in a row beside a w-full field it used to, and the
+   nowrap label then overflowed its content box to the right, so it sat off
+   centre ("Save", "Send invite"). */
+.aside-pill {
+	flex-shrink: 0;
+}
+
 /* Sign-in panel: looping chat (15.3s cycle). Every element is hidden at 0%
    and 100% of the same 15.3s timeline, so the loop point is invisible.
    Timeline (s): typing 0.51 to 1.96, msg 1 at 1.96; typing 2.55 to 3.83,

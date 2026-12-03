@@ -22,9 +22,9 @@ import { updateProfileName } from "./server";
 const fieldClass =
 	"px-5 w-full h-14 text-base leading-6 bg-white rounded-2xl outline-none transition-shadow shadow-[inset_0_0_0_1px_rgba(13,42,27,0.14)] placeholder:text-[#8a968c] focus:shadow-[inset_0_0_0_2px_var(--aside-green)] disabled:bg-[var(--aside-field)] disabled:text-[var(--aside-ink-soft)]";
 const primaryButtonClass =
-	"px-8 h-14 text-base font-bold leading-6 whitespace-nowrap rounded-full bg-[var(--aside-lime)] text-[var(--aside-green)] transition-[filter] hover:brightness-95 disabled:bg-[var(--aside-lime)]/55 disabled:text-[var(--aside-green)]/60 disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
+	"aside-pill px-8 h-14 text-base font-bold leading-6 whitespace-nowrap rounded-full bg-[var(--aside-lime)] text-[var(--aside-green)] transition-[filter] hover:brightness-95 disabled:bg-[var(--aside-lime)]/55 disabled:text-[var(--aside-green)]/60 disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
 const quietButtonClass =
-	"px-5 h-11 text-sm font-semibold whitespace-nowrap rounded-full bg-white transition-colors shadow-[inset_0_0_0_1px_rgba(13,42,27,0.2)] hover:bg-[var(--aside-row-on)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)]";
+	"aside-pill px-5 h-11 text-sm font-semibold whitespace-nowrap rounded-full bg-white transition-colors shadow-[inset_0_0_0_1px_rgba(13,42,27,0.2)] hover:bg-[var(--aside-row-on)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)]";
 
 function Section({
 	title,
@@ -169,7 +169,7 @@ export const Settings = ({ people }: { people: WorkspacePerson[] }) => {
 				</div>
 				<button
 					type="button"
-					className="self-start px-6 h-11 text-sm font-semibold leading-5 rounded-full transition-colors sm:self-auto border border-[var(--aside-lime)] text-[var(--aside-lime)] hover:bg-[#1c3d2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-lime)]"
+					className="aside-pill self-start px-6 h-11 text-sm font-semibold leading-5 rounded-full transition-colors sm:self-auto border border-[var(--aside-lime)] text-[var(--aside-lime)] hover:bg-[#1c3d2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-lime)]"
 					onClick={() => signOut({ callbackUrl: "/login" })}
 				>
 					Sign out

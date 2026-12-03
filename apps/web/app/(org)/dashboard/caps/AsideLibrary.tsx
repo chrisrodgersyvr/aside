@@ -340,7 +340,7 @@ function HeroActions({
 		<div className="flex flex-wrap gap-2 items-center">
 			<Link
 				href="/dashboard/caps/record"
-				className="flex gap-3 items-center pr-7 pl-6 h-14 text-base font-bold leading-6 rounded-full transition-[filter] bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-lime)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aside-green)]"
+				className="aside-pill flex gap-3 items-center pr-7 pl-6 h-14 text-base font-bold leading-6 rounded-full transition-[filter] bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-lime)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aside-green)]"
 			>
 				{/* biome-ignore lint/performance/noImgElement: static 16px icon */}
 				<img src={ICON("record-dot")} alt="" width={16} height={16} />
@@ -350,7 +350,7 @@ function HeroActions({
 				type="button"
 				onClick={pickFile}
 				disabled={Boolean(uploadStatus)}
-				className="flex gap-2 items-center px-6 h-14 text-base font-semibold leading-6 rounded-full transition-colors bg-[#1c3d2b] text-[var(--aside-ink)] hover:bg-[#244a35] disabled:cursor-progress focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-ink)]"
+				className="aside-pill flex gap-2 items-center px-6 h-14 text-base font-semibold leading-6 rounded-full transition-colors bg-[#1c3d2b] text-[var(--aside-ink)] hover:bg-[#244a35] disabled:cursor-progress focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-ink)]"
 			>
 				{/* biome-ignore lint/performance/noImgElement: static 16px icon */}
 				<img src={ICON("upload")} alt="" width={16} height={16} />
