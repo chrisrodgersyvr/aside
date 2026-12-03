@@ -1317,6 +1317,30 @@ footer a {
    centre ("Save", "Send invite"). */
 .aside-pill {
 	flex-shrink: 0;
+	transition-property: scale, filter, background-color, border-color, color,
+		box-shadow;
+	transition-duration: 180ms, 150ms, 150ms, 150ms, 150ms, 150ms;
+	transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1), ease, ease,
+		ease, ease, ease;
+}
+
+/* Press: quick dip in (80ms), springy return (180ms, set above). */
+.aside-pill:active:not(:disabled):not([aria-disabled="true"]) {
+	scale: 0.96;
+	filter: brightness(0.9);
+	transition-duration: 80ms;
+	transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aside-pill,
+	.aside-pill:active:not(:disabled):not([aria-disabled="true"]) {
+		scale: none;
+		transition-property: filter, background-color, border-color, color,
+			box-shadow;
+		transition-duration: 150ms;
+		transition-timing-function: ease;
+	}
 }
 
 /* Sign-in panel: looping chat (15.3s cycle). Every element is hidden at 0%
