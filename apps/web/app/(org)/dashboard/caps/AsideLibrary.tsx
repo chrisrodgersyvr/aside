@@ -3,11 +3,12 @@
 import type { Folder, Video } from "@cap/web-domain";
 import { useStore } from "@tanstack/react-store";
 import clsx from "clsx";
-import { Play } from "lucide-react";
+import { Play, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { AsideDialog } from "@/components/AsideDialog";
 import { SignedImageUrl } from "@/components/SignedImageUrl";
 import { SourceNotice } from "@/components/SourceNotice";
 import {
@@ -19,8 +20,6 @@ import {
 import {
 	type Audience,
 	groupLabel,
-	heroVerdict,
-	isExpired,
 	initials,
 	type LibraryEntryFacts,
 	rowDate,
@@ -30,6 +29,7 @@ import { PRODUCT_NAME } from "@/lib/brand";
 import { formatDuration } from "@/lib/format-duration";
 import { videoShareUrl } from "@/lib/video-share-url";
 import { usePublicEnv } from "@/utils/public-env";
+import { useEffectMutation, useRpcClient } from "@/lib/EffectRuntime";
 import { useDashboardContext } from "../Contexts";
 import { NewFolderDialog } from "./components/NewFolderDialog";
 import { useUploadingContext } from "./UploadingContext";
@@ -89,13 +89,24 @@ const useNow = () => {
 	return now;
 };
 
-const FALLBACK_HEADLINE = "Record an aside.";
+const HERO_HEADLINE = "Record your next aside.";
+const HERO_LINE =
+	"Record your screen and face, or upload a video, then send one link.";
 
 const ICON = (name: string) => `/aside/icons/${name}.svg`;
 
+// Shared by the row and folder delete buttons: quiet until hovered, red on intent.
+const trashButton =
+	"flex z-10 justify-center items-center rounded-full transition-colors shrink-0 text-[var(--aside-ink-soft)] hover:text-[#9A2B1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)]";
+
+const dangerButton =
+	"px-7 h-12 text-sm font-bold rounded-full transition-[filter] bg-[#9A2B1F] text-white hover:brightness-110 disabled:opacity-60 disabled:cursor-progress focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A2B1F] focus-visible:ring-offset-2";
+
+const quietButton =
+	"px-5 h-12 text-sm font-semibold rounded-full transition-colors hover:bg-[var(--aside-field)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)]";
+
 export function AsideLibrary({
-	videos,
-	latest,
+	videos: allVideos,
 	totalCount,
 	folders,
 	activeFolderId,
@@ -111,7 +122,18 @@ export function AsideLibrary({
 	thumbnails?: SeededThumbnails;
 }) {
 	const now = useNow();
+	const router = useRouter();
 	const [newFolderOpen, setNewFolderOpen] = useState(false);
+	// Rows deleted here are hidden at once; the refresh brings the counts along.
+	const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
+	const videos = useMemo(
+		() => allVideos.filter((video) => !removed.has(video.id)),
+		[allVideos, removed],
+	);
+	const onRemoved = (id: Video.VideoId) => {
+		setRemoved((prev) => new Set(prev).add(id));
+		router.refresh();
+	};
 
 	const groups = useMemo(() => {
 		const out: { label: string; videos: LibraryVideo[] }[] = [];
@@ -137,7 +159,7 @@ export function AsideLibrary({
 			<div className="flex flex-col flex-1 w-full">
 				{!query && (
 					<div className="px-4 sm:px-12">
-						<Hero latest={latest} now={now} activeFolderId={activeFolderId} />
+						<Hero activeFolderId={activeFolderId} />
 					</div>
 				)}
 				<section
@@ -167,6 +189,8 @@ export function AsideLibrary({
 									name={folder.name}
 									count={folder.count}
 									active={activeFolderId === folder.id}
+									folderId={folder.id}
+									allHref={folderHref(null)}
 								/>
 							))}
 							<button
@@ -207,7 +231,12 @@ export function AsideLibrary({
 								</p>
 								<div className="flex flex-col p-2 bg-white rounded-2xl">
 									{group.videos.map((video) => (
-										<Row key={video.id} video={video} now={now} />
+										<Row
+											key={video.id}
+											video={video}
+											now={now}
+											onRemoved={onRemoved}
+										/>
 									))}
 								</div>
 							</div>
@@ -215,14 +244,12 @@ export function AsideLibrary({
 						{videos.length === 0 && !query && (
 							<div className="flex flex-col gap-2 px-6 py-10 bg-white rounded-2xl sm:px-8 sm:py-14">
 								<p className="aside-library-display text-2xl leading-8 tracking-[-0.02em]">
-									{activeFolderId
-										? "This folder is empty."
-										: "Nothing here yet."}
+									{activeFolderId ? "This folder is empty." : "No asides yet."}
 								</p>
 								<p className="text-base leading-6 text-[var(--aside-ink-soft)]">
 									{activeFolderId
 										? "Move an aside here from its page, or upload a video while this folder is open."
-										: "Asides you record or upload land here, newest first."}
+										: "Your first one will land here, ready to send."}
 								</p>
 							</div>
 						)}
@@ -236,84 +263,35 @@ export function AsideLibrary({
 	);
 }
 
-function Hero({
-	latest,
-	now,
-	activeFolderId,
-}: {
-	latest: LibraryVideo | null;
-	now: Date;
-	activeFolderId: Folder.FolderId | null;
-}) {
+function Hero({ activeFolderId }: { activeFolderId: Folder.FolderId | null }) {
 	const { user } = useDashboardContext();
-	const [posterStatus, setPosterStatus] =
-		useState<ImageLoadingStatus>("loading");
-	const entry = latest ? facts(latest) : null;
-	const featured =
-		latest &&
-		entry &&
-		!isExpired(entry.expiresAt, now) &&
-		posterStatus !== "error"
-			? latest
-			: null;
-	const chip =
-		entry && featured ? heroVerdict(entry, now).replace(/\.$/, "") : null;
 
 	return (
 		<section className="flex overflow-hidden flex-col-reverse gap-14 p-6 rounded-3xl aside-grain bg-[var(--aside-green)] text-[var(--aside-ink)] sm:p-12 sm:gap-16 lg:flex-row lg:gap-12">
 			<div className="flex flex-col flex-1 gap-8 justify-between min-w-0">
 				<div className="flex flex-col gap-3 items-start sm:gap-4">
-					{featured ? (
-						<>
-							{chip && (
-								<span className="inline-flex items-center px-3 h-7 text-sm font-semibold leading-5 rounded-full border border-[rgba(198,242,110,0.5)] text-[var(--aside-lime)]">
-									{chip}
-								</span>
-							)}
-							<h1 className="aside-library-display text-[40px] leading-[42px] tracking-[-0.03em] text-balance break-words line-clamp-3 sm:text-[64px] sm:leading-[64px]">
-								<Link
-									href={`/s/${featured.id}`}
-									className="hover:underline underline-offset-4"
-								>
-									{featured.name}
-								</Link>
-							</h1>
-						</>
-					) : (
-						<>
-							<h1 className="aside-library-display text-[40px] leading-[42px] tracking-[-0.03em] text-balance sm:text-[64px] sm:leading-[64px]">
-								{FALLBACK_HEADLINE}
-							</h1>
-							<p className="text-lg font-semibold leading-7 text-[var(--aside-lime)] sm:text-xl">
-								Your screen and your face, sent as one link.
-							</p>
-						</>
-					)}
+					<h1 className="aside-library-display text-[40px] leading-[42px] tracking-[-0.03em] text-balance sm:text-[64px] sm:leading-[64px]">
+						{HERO_HEADLINE}
+					</h1>
+					<p className="max-w-[34rem] text-lg font-semibold leading-7 text-[var(--aside-lime)] text-balance sm:text-xl">
+						{HERO_LINE}
+					</p>
 				</div>
 				<HeroActions activeFolderId={activeFolderId} />
 			</div>
 			<div className="relative shrink-0 self-start w-full lg:w-[480px]">
-				{featured ? (
-					<Link
-						href={`/s/${featured.id}`}
-						className="block overflow-hidden relative isolate w-full rounded-2xl aspect-video bg-[#1c3d2b]"
-					>
-						<Thumb video={featured} large onStatus={setPosterStatus} />
-						<Duration seconds={featured.duration} large />
-					</Link>
-				) : (
-					<div
-						aria-hidden
-						className="flex justify-center items-center w-full rounded-2xl aspect-video bg-[#1c3d2b]"
-					>
-						<span className="flex justify-center items-center rounded-full border-[3px] size-20 border-[var(--aside-lime)]">
-							<Play
-								aria-hidden
-								className="size-8 translate-x-0.5 fill-[var(--aside-lime)] stroke-[var(--aside-lime)]"
-							/>
-						</span>
-					</div>
-				)}
+				{/* A blank screen waiting for the next recording, never a real thumbnail. */}
+				<div
+					aria-hidden
+					className="flex justify-center items-center w-full rounded-2xl aspect-video bg-[#1c3d2b]"
+				>
+					<span className="flex justify-center items-center rounded-full border-2 size-20 border-[rgba(198,242,110,0.45)]">
+						<Play
+							aria-hidden
+							className="size-8 translate-x-0.5 fill-[rgba(198,242,110,0.45)] stroke-none"
+						/>
+					</span>
+				</div>
 				<div
 					aria-hidden
 					className="aside-face left-4 bottom-0 size-[72px] translate-y-1/2 shadow-[0_0_0_4px_var(--aside-green)] lg:left-[-60px] lg:top-[128px] lg:bottom-auto lg:size-[120px] lg:translate-y-0"
@@ -402,13 +380,30 @@ function FolderLink({
 	name,
 	count,
 	active,
+	folderId,
+	allHref,
 }: {
 	href: string;
 	name: string;
 	count: number;
 	active: boolean;
+	folderId?: Folder.FolderId;
+	allHref?: string;
 }) {
-	return (
+	const [confirmOpen, setConfirmOpen] = useState(false);
+	const router = useRouter();
+	const rpc = useRpcClient();
+	const deleteFolder = useEffectMutation({
+		mutationFn: (id: Folder.FolderId) => rpc.FolderDelete(id),
+		onSuccess: () => {
+			setConfirmOpen(false);
+			toast.success("Folder deleted");
+			if (active && allHref) router.push(allHref);
+			router.refresh();
+		},
+		onError: () => toast.error("Could not delete the folder. Try again."),
+	});
+	const link = (
 		<Link
 			href={href}
 			aria-current={active ? "page" : undefined}
@@ -416,14 +411,141 @@ function FolderLink({
 				"flex gap-4 justify-between items-center px-3 min-h-11 leading-5 whitespace-nowrap rounded-lg transition-colors shrink-0 lg:w-full",
 				active
 					? "bg-[#e6ebdf] font-semibold"
-					: "hover:bg-[#e6ebdf]/60 font-normal",
+					: "hover:bg-[#e6ebdf]/60 font-normal group-hover/folder:bg-[#e6ebdf]/60",
+				folderId && "[@media(hover:none)]:pr-11",
 			)}
 		>
 			<span className="text-sm truncate">{name}</span>
-			<span className="text-sm font-normal text-[var(--aside-ink-soft)] tabular-nums">
+			<span
+				className={clsx(
+					"text-sm font-normal text-[var(--aside-ink-soft)] tabular-nums",
+					folderId &&
+						"transition-opacity [@media(hover:hover)]:group-hover/folder:opacity-0 [@media(hover:hover)]:group-focus-within/folder:opacity-0",
+				)}
+			>
 				{count}
 			</span>
 		</Link>
+	);
+	if (!folderId) return link;
+	return (
+		<div className="relative shrink-0 group/folder lg:w-full">
+			{link}
+			<button
+				type="button"
+				aria-label={`Delete folder ${name}`}
+				onClick={() => setConfirmOpen(true)}
+				className={clsx(
+					trashButton,
+					"absolute right-0 top-1/2 -translate-y-1/2 size-11 opacity-0 group-hover/folder:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100",
+				)}
+			>
+				<Trash2 aria-hidden className="size-4" />
+			</button>
+			<AsideDialog
+				open={confirmOpen}
+				onOpenChange={(open) => !deleteFolder.isPending && setConfirmOpen(open)}
+				title={`Delete folder ${name}?`}
+			>
+				<div className="flex flex-col gap-6">
+					<p className="text-base leading-6 text-[var(--aside-ink-soft)]">
+						{count > 0
+							? "The asides in it stay in All asides. Only the folder goes, and this can’t be undone."
+							: "The folder is empty. This can’t be undone."}
+					</p>
+					<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+						<button
+							type="button"
+							className={quietButton}
+							onClick={() => setConfirmOpen(false)}
+						>
+							Keep it
+						</button>
+						<button
+							type="button"
+							disabled={deleteFolder.isPending}
+							onClick={() => deleteFolder.mutate(folderId)}
+							className={dangerButton}
+						>
+							{deleteFolder.isPending ? "Deleting" : "Delete folder"}
+						</button>
+					</div>
+				</div>
+			</AsideDialog>
+		</div>
+	);
+}
+
+function DeleteVideo({
+	video,
+	onDeleted,
+}: {
+	video: LibraryVideo;
+	onDeleted: () => void;
+}) {
+	const [open, setOpen] = useState(false);
+	const [deleting, setDeleting] = useState(false);
+	const remove = async () => {
+		setDeleting(true);
+		try {
+			// Same endpoint the video page's Delete uses.
+			const response = await fetch(
+				`/api/video/delete?videoId=${encodeURIComponent(video.id)}`,
+				{ method: "DELETE" },
+			);
+			if (!response.ok) throw new Error("Delete failed");
+			setOpen(false);
+			toast.success("Aside deleted");
+			onDeleted();
+		} catch {
+			setDeleting(false);
+			toast.error("Could not delete this aside. Try again.");
+		}
+	};
+	return (
+		<>
+			<button
+				type="button"
+				aria-label={`Delete ${video.name}`}
+				title="Delete"
+				onClick={() => setOpen(true)}
+				className={clsx(
+					trashButton,
+					"relative size-11 border border-[rgba(13,42,27,0.16)] hover:bg-[var(--aside-page)] hover:border-[#9A2B1F]",
+				)}
+			>
+				<Trash2 aria-hidden className="size-4" />
+			</button>
+			<AsideDialog
+				open={open}
+				onOpenChange={(next) => !deleting && setOpen(next)}
+				title="Delete this aside?"
+			>
+				<div className="flex flex-col gap-6">
+					<p className="text-base leading-6 text-[var(--aside-ink-soft)]">
+						“{video.name}” and its transcript are deleted for good. Anyone with
+						the link will see that it is gone. This can’t be undone.
+					</p>
+					<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+						<button
+							type="button"
+							className={quietButton}
+							onClick={() => setOpen(false)}
+						>
+							Keep it
+						</button>
+						<button
+							type="button"
+							disabled={deleting}
+							onClick={remove}
+							className={dangerButton}
+						>
+							{deleting ? "Deleting" : "Delete aside"}
+						</button>
+					</div>
+				</div>
+			</AsideDialog>
+		</>
 	);
 }
 
@@ -551,8 +673,22 @@ function CopyLink({ video }: { video: LibraryVideo }) {
 	);
 }
 
-function Row({ video, now }: { video: LibraryVideo; now: Date }) {
+function Row({
+	video,
+	now,
+	onRemoved,
+}: {
+	video: LibraryVideo;
+	now: Date;
+	onRemoved: (id: Video.VideoId) => void;
+}) {
 	const status = rowStatus(facts(video), now);
+	// After a delete the row folds away (height and fade) before it leaves the list.
+	const [leaving, setLeaving] = useState(false);
+	const onDeleted = () => {
+		setLeaving(true);
+		setTimeout(() => onRemoved(video.id), 320);
+	};
 	const statusBlock = (
 		<div className="flex flex-col min-w-0">
 			<span
@@ -573,39 +709,53 @@ function Row({ video, now }: { video: LibraryVideo; now: Date }) {
 		</div>
 	);
 	return (
-		<div className="flex relative gap-4 items-center px-2 py-4 rounded-xl transition-colors group sm:gap-6 sm:p-3 hover:bg-[var(--aside-page)]/70">
-			<Link
-				href={`/s/${video.id}`}
-				className="absolute inset-0 z-[1] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)]"
-				aria-label={video.name}
-			/>
-			<div className="overflow-hidden relative self-start rounded-lg shrink-0 w-[112px] aspect-video sm:self-auto sm:w-[160px] bg-[#e6ebdf]">
-				<Thumb video={video} />
-				<Duration seconds={video.duration} />
-			</div>
-			<div className="flex flex-col flex-1 gap-1 min-w-0">
-				<span className="text-[15px] font-semibold leading-6 truncate sm:text-base">
-					{video.name}
-				</span>
-				<span className="text-sm leading-5 text-[var(--aside-ink-soft)]">
-					{rowDate(new Date(video.createdAt), now)}
-				</span>
-				<div className="flex flex-col gap-1 mt-1 md:hidden">
-					<WhoCanWatch video={video} />
-					<div className="flex gap-2 justify-between items-end">
-						{statusBlock}
-						<div className="sm:hidden">
-							<CopyLink video={video} />
+		<div
+			className={clsx(
+				"grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+				leaving ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
+			)}
+			aria-hidden={leaving || undefined}
+		>
+			<div className="overflow-hidden min-h-0">
+				<div className="flex relative gap-4 items-center px-2 py-4 rounded-xl transition-colors group sm:gap-6 sm:p-3 hover:bg-[var(--aside-page)]/70">
+					<Link
+						href={`/s/${video.id}`}
+						className="absolute inset-0 z-[1] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--aside-green)]"
+						aria-label={video.name}
+					/>
+					<div className="overflow-hidden relative self-start rounded-lg shrink-0 w-[112px] aspect-video sm:self-auto sm:w-[160px] bg-[#e6ebdf]">
+						<Thumb video={video} />
+						<Duration seconds={video.duration} />
+					</div>
+					<div className="flex flex-col flex-1 gap-1 min-w-0">
+						<span className="text-[15px] font-semibold leading-6 truncate sm:text-base">
+							{video.name}
+						</span>
+						<span className="text-sm leading-5 text-[var(--aside-ink-soft)]">
+							{rowDate(new Date(video.createdAt), now)}
+						</span>
+						<div className="flex flex-col gap-1 mt-1 md:hidden">
+							<WhoCanWatch video={video} />
+							<div className="flex gap-2 justify-between items-end">
+								{statusBlock}
+								<div className="flex gap-2 sm:hidden">
+									<CopyLink video={video} />
+									<DeleteVideo video={video} onDeleted={onDeleted} />
+								</div>
+							</div>
 						</div>
 					</div>
+					<div className="hidden shrink-0 md:block md:w-[184px]">
+						<WhoCanWatch video={video} />
+					</div>
+					<div className="hidden shrink-0 md:block md:w-[184px]">
+						{statusBlock}
+					</div>
+					<div className="hidden gap-2 items-center sm:flex">
+						<CopyLink video={video} />
+						<DeleteVideo video={video} onDeleted={onDeleted} />
+					</div>
 				</div>
-			</div>
-			<div className="hidden shrink-0 md:block md:w-[184px]">
-				<WhoCanWatch video={video} />
-			</div>
-			<div className="hidden shrink-0 md:block md:w-[184px]">{statusBlock}</div>
-			<div className="hidden sm:block">
-				<CopyLink video={video} />
 			</div>
 		</div>
 	);

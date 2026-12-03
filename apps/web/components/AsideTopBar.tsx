@@ -172,14 +172,6 @@ function AccountMenu({ user }: { user: TopBarUser }) {
 				>
 					Settings
 				</Link>
-				<Link
-					href="/dashboard/caps/archived"
-					className={itemClass}
-					onClick={() => setOpen(false)}
-				>
-					Archived
-				</Link>
-				<div aria-hidden className="mx-2 my-1 h-px bg-[#e6ebdf]" />
 				<button
 					type="button"
 					className={itemClass}
