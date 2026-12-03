@@ -7,4 +7,4 @@ export const PRODUCT_NAME = process.env.NEXT_PUBLIC_PRODUCT_NAME || "Aside";
 export const SOURCE_URL =
 	process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/CapSoftware/Cap";
 
-export const PRODUCT_TAGLINE = "Walkthroughs you send as one link.";
+export const PRODUCT_TAGLINE = "Send video walkthroughs to anyone with a link.";

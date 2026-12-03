@@ -49,14 +49,15 @@ export function AuthFrame({
 						{PRODUCT_NAME.toLowerCase()}
 					</span>
 					{headline ? (
-						<h1 className="aside-display max-w-[11ch] text-[36px] leading-[38px] tracking-[-0.035em] lg:max-w-[12ch] lg:text-[72px] lg:leading-[72px] lg:tracking-[-0.04em]">
+						<h1 className="aside-display max-w-[13ch] text-[36px] leading-[38px] tracking-[-0.035em] lg:max-w-[13ch] lg:text-[72px] lg:leading-[72px] lg:tracking-[-0.04em]">
 							{headline}
 						</h1>
 					) : (
 						<p className="aside-display max-w-[11ch] text-[36px] leading-[38px] tracking-[-0.035em] lg:max-w-[12ch] lg:text-[72px] lg:leading-[72px] lg:tracking-[-0.04em]">
-							Walkthroughs you send as{" "}
+							Send video walkthroughs{" "}
+							<span className="whitespace-nowrap">to anyone</span>{" "}
 							<span className="whitespace-nowrap text-[var(--aside-lime)]">
-								one link.
+								with a link.
 							</span>
 						</p>
 					)}
