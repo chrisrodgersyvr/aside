@@ -571,9 +571,16 @@ export const useWebRecorder = ({
 		[getRecoveryBlob],
 	);
 
+	// Set just before the recorder itself sends the page to the finished video,
+	// so the "Leave site?" guard does not fire on our own navigation.
+	const leavingForShareRef = useRef(false);
 	const openShareUrl = useCallback((shareUrl?: string | null) => {
 		if (!shareUrl || shareUrlOpenedRef.current) return;
-		if (!goToShareUrl(shareUrl)) return;
+		leavingForShareRef.current = true;
+		if (!goToShareUrl(shareUrl)) {
+			leavingForShareRef.current = false;
+			return;
+		}
 		shareUrlOpenedRef.current = true;
 	}, []);
 	const deleteVideo = useEffectMutation({
@@ -1394,6 +1401,7 @@ export const useWebRecorder = ({
 		)
 			return;
 		const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+			if (leavingForShareRef.current) return;
 			event.preventDefault();
 		};
 		window.addEventListener("beforeunload", handleBeforeUnload);

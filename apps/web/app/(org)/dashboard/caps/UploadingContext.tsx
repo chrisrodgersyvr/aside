@@ -69,11 +69,12 @@ export function UploadingProvider({ children }: { children: React.ReactNode }) {
 // Separated to prevent rerendering whole tree
 function ForbidLeaveWhenUploading() {
 	const { uploadingStore } = useUploadingContext();
-	const uploadStatus = useStore(uploadingStore, (state) => state.uploadStatus);
 
 	useEffect(() => {
+		// Read the store live: the recorder clears the status and navigates to the
+		// video in the same tick, before this effect re-subscribes.
 		const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-			if (uploadStatus?.status) {
+			if (uploadingStore.state.uploadStatus?.status) {
 				e.preventDefault();
 				// Chrome requires returnValue to be set
 				e.returnValue = "";
@@ -83,7 +84,7 @@ function ForbidLeaveWhenUploading() {
 
 		window.addEventListener("beforeunload", handleBeforeUnload);
 		return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-	}, [uploadStatus]);
+	}, [uploadingStore]);
 
 	return null;
 }
