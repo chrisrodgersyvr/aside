@@ -1311,12 +1311,17 @@ footer a {
 	object-fit: cover;
 }
 
-/* Sign-in panel: looping chat (12s cycle). Every element is hidden at 0%
-   and 100% of the same 12s timeline, so the loop point is invisible. */
+/* Sign-in panel: looping chat (18s cycle). Every element is hidden at 0%
+   and 100% of the same 18s timeline, so the loop point is invisible.
+   Timeline (s): typing 0.6 to 2.3, msg 1 at 2.3; typing 3.0 to 4.5, pause,
+   5.1 to 6.1, msg 2 at 6.1; think, typing 7.9 to 9.3, msg 3 at 9.3, small
+   head shake at 9.9; beat, typing 10.5 to 12.6, msg 4 at 12.6; hold, fade
+   out 16.6 to 17.4. Bubbles are opaque so the tail can overlap the body by
+   6px with no seam (cream = 10% ink over --aside-green). */
 .aside-chat {
 	display: none;
 	flex-direction: column;
-	gap: 12px;
+	gap: 24px;
 	width: 100%;
 	max-width: 420px;
 	font-family: var(--font-ui), sans-serif;
@@ -1344,21 +1349,23 @@ footer a {
 	max-width: 88%;
 	padding: 11px 16px;
 	border-radius: 20px 20px 20px 0;
-	background: rgba(238, 245, 228, 0.1);
+	background: #243e2f;
 	color: var(--aside-ink);
 	transform-origin: 0 100%;
 }
 
+/* Tail: one 16 x 18 shape whose inner 6px sits under the body, so it grows
+   out of the bubble instead of butting against it. */
 .aside-chat-bubble::before {
 	content: "";
 	position: absolute;
 	bottom: 0;
 	left: -10px;
-	width: 10px;
-	height: 16px;
+	width: 16px;
+	height: 18px;
 	background: inherit;
-	-webkit-mask: radial-gradient(10px 12px at 0 0, transparent 98%, #000);
-	mask: radial-gradient(10px 12px at 0 0, transparent 98%, #000);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='18' viewBox='0 0 16 18'%3E%3Cpath d='M16 0H10C10 7 7.5 14 0 18H16Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='18' viewBox='0 0 16 18'%3E%3Cpath d='M16 0H10C10 7 7.5 14 0 18H16Z'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
 }
 
 .aside-chat-row[data-side="b"] > .aside-chat-bubble {
@@ -1372,8 +1379,8 @@ footer a {
 .aside-chat-row[data-side="b"] > .aside-chat-bubble::before {
 	left: auto;
 	right: -10px;
-	-webkit-mask: radial-gradient(10px 12px at 100% 0, transparent 98%, #000);
-	mask: radial-gradient(10px 12px at 100% 0, transparent 98%, #000);
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='18' viewBox='0 0 16 18'%3E%3Cpath d='M0 0H6C6 7 8.5 14 16 18H0Z'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='18' viewBox='0 0 16 18'%3E%3Cpath d='M0 0H6C6 7 8.5 14 16 18H0Z'/%3E%3C/svg%3E");
 }
 
 .aside-chat-typing {
@@ -1408,7 +1415,7 @@ footer a {
 
 @media (prefers-reduced-motion: no-preference) {
 	.aside-chat {
-		animation: aside-chat-out 12s linear infinite;
+		animation: aside-chat-out 18s linear infinite;
 	}
 
 	.aside-chat-typing > i {
@@ -1424,249 +1431,293 @@ footer a {
 	}
 
 	.aside-chat-row:nth-child(1) > .aside-chat-typing {
-		animation: aside-chat-typing-1 12s linear infinite;
+		animation: aside-chat-typing-1 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(1) > .aside-chat-msg {
-		animation: aside-chat-msg-1 12s linear infinite;
+		animation: aside-chat-msg-1 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(2) > .aside-chat-typing {
-		animation: aside-chat-typing-2 12s linear infinite;
+		animation: aside-chat-typing-2 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(2) > .aside-chat-msg {
-		animation: aside-chat-msg-2 12s linear infinite;
+		animation: aside-chat-msg-2 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(3) > .aside-chat-typing {
-		animation: aside-chat-typing-3 12s linear infinite;
+		animation: aside-chat-typing-3 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(3) > .aside-chat-msg {
-		animation: aside-chat-msg-3 12s linear infinite;
+		animation: aside-chat-msg-3 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(4) > .aside-chat-typing {
-		animation: aside-chat-typing-4 12s linear infinite;
+		animation: aside-chat-typing-4 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(4) > .aside-chat-msg {
-		animation: aside-chat-msg-4 12s linear infinite;
+		animation: aside-chat-msg-4 18s linear infinite;
 	}
 }
 
 @keyframes aside-chat-out {
-	0%,
-	90% {
+	0% {
 		opacity: 1;
 		transform: translateY(0);
-		animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
 	}
-	95.83%,
+	92.222% {
+		opacity: 1;
+		transform: translateY(0);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	96.667% {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
 	100% {
 		opacity: 0;
-		transform: translateY(-14px);
-	}
-}
-
-@keyframes aside-chat-dot {
-	0%,
-	60%,
-	100% {
-		transform: translateY(0);
-		opacity: 0.45;
-	}
-	30% {
-		transform: translateY(-4px);
-		opacity: 1;
+		transform: translateY(-8px);
 	}
 }
 
 @keyframes aside-chat-typing-1 {
-	0%,
-	4.17% {
+	0% {
 		opacity: 0;
-		transform: translateY(6px) scale(0.6);
-		animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+		transform: translateY(6px);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	6.67%,
-	12.17% {
+	3.333% {
+		opacity: 0;
+		transform: translateY(6px);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	5.556% {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(0);
 	}
-	13.17%,
+	12.778% {
+		opacity: 1;
+		transform: translateY(0);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	13.889% {
+		opacity: 0;
+		transform: translateY(0);
+	}
 	100% {
 		opacity: 0;
-		transform: translateY(0) scale(0.85);
+		transform: translateY(0);
 	}
 }
 
 @keyframes aside-chat-msg-1 {
-	0%,
-	12.33% {
+	0% {
 		opacity: 0;
-		transform: translateY(8px) scale(0.6);
-		animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+		transform: translateY(8px) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	13.83% {
+	12.778% {
+		opacity: 0;
+		transform: translateY(8px) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	15.556% {
 		opacity: 1;
-		transform: translateY(-1px) scale(1.05);
-		animation-timing-function: ease-in-out;
+		transform: translateY(0) rotate(0deg);
 	}
-	15.17% {
-		transform: translateY(0) scale(0.98);
-		animation-timing-function: ease-out;
-	}
-	16.67%,
 	100% {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(0) rotate(0deg);
 	}
 }
 
 @keyframes aside-chat-typing-2 {
-	0%,
-	19.17% {
+	0% {
 		opacity: 0;
-		transform: translateY(6px) scale(0.6);
-		animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+		transform: translateY(6px);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	21.67%,
-	28.83% {
+	16.667% {
+		opacity: 0;
+		transform: translateY(6px);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	18.889% {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(0);
 	}
-	29.83%,
+	25% {
+		opacity: 1;
+		transform: translateY(0);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	26.111% {
+		opacity: 0;
+		transform: translateY(0);
+	}
+	28.333% {
+		opacity: 0;
+		transform: translateY(6px);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	30.556% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	33.889% {
+		opacity: 1;
+		transform: translateY(0);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	35% {
+		opacity: 0;
+		transform: translateY(0);
+	}
 	100% {
 		opacity: 0;
-		transform: translateY(0) scale(0.85);
+		transform: translateY(0);
 	}
 }
 
 @keyframes aside-chat-msg-2 {
-	0%,
-	29% {
+	0% {
 		opacity: 0;
-		transform: translateY(8px) scale(0.6);
-		animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+		transform: translateY(8px) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	30.5% {
+	33.889% {
+		opacity: 0;
+		transform: translateY(8px) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	36.667% {
 		opacity: 1;
-		transform: translateY(-1px) scale(1.05);
-		animation-timing-function: ease-in-out;
+		transform: translateY(0) rotate(0deg);
 	}
-	31.83% {
-		transform: translateY(0) scale(0.98);
-		animation-timing-function: ease-out;
-	}
-	33.33%,
 	100% {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(0) rotate(0deg);
 	}
 }
 
 @keyframes aside-chat-typing-3 {
-	0%,
-	36.67% {
+	0% {
 		opacity: 0;
-		transform: translateY(6px) scale(0.6);
-		animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+		transform: translateY(6px);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	39.17%,
-	44.67% {
+	43.889% {
+		opacity: 0;
+		transform: translateY(6px);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	46.111% {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(0);
 	}
-	45.67%,
+	51.667% {
+		opacity: 1;
+		transform: translateY(0);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	52.778% {
+		opacity: 0;
+		transform: translateY(0);
+	}
 	100% {
 		opacity: 0;
-		transform: translateY(0) scale(0.85);
+		transform: translateY(0);
 	}
 }
 
 @keyframes aside-chat-msg-3 {
-	0%,
-	44.83% {
+	0% {
 		opacity: 0;
-		transform: translateY(8px) scale(0.6);
-		animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+		transform: translateY(8px) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	46.33% {
+	51.667% {
+		opacity: 0;
+		transform: translateY(8px) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	54.444% {
 		opacity: 1;
-		transform: translateY(-1px) scale(1.05);
-		animation-timing-function: ease-in-out;
+		transform: translateY(0) rotate(0deg);
 	}
-	47.67% {
-		transform: translateY(0) scale(0.98);
-		animation-timing-function: ease-out;
-	}
-	49.17% {
+	55% {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(0) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 	}
-	51.25% {
-		transform: rotate(0deg);
-		animation-timing-function: ease-in-out;
+	56% {
+		transform: translateY(0) rotate(-2deg);
+		animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 	}
-	52.25% {
-		transform: rotate(-3deg);
-		animation-timing-function: ease-in-out;
+	57.222% {
+		transform: translateY(0) rotate(1.2deg);
+		animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 	}
-	53.42% {
-		transform: rotate(2.5deg);
-		animation-timing-function: ease-in-out;
+	58.444% {
+		opacity: 1;
+		transform: translateY(0) rotate(0deg);
 	}
-	54.58% {
-		transform: rotate(-1.2deg);
-		animation-timing-function: ease-in-out;
-	}
-	55.58%,
 	100% {
 		opacity: 1;
-		transform: rotate(0deg);
+		transform: translateY(0) rotate(0deg);
 	}
 }
 
 @keyframes aside-chat-typing-4 {
-	0%,
-	53.33% {
+	0% {
 		opacity: 0;
-		transform: translateY(6px) scale(0.6);
-		animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+		transform: translateY(6px);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	55.83%,
-	63% {
+	58.333% {
+		opacity: 0;
+		transform: translateY(6px);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	60.556% {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(0);
 	}
-	64%,
+	70% {
+		opacity: 1;
+		transform: translateY(0);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	71.111% {
+		opacity: 0;
+		transform: translateY(0);
+	}
 	100% {
 		opacity: 0;
-		transform: translateY(0) scale(0.85);
+		transform: translateY(0);
 	}
 }
 
 @keyframes aside-chat-msg-4 {
-	0%,
-	63.17% {
+	0% {
 		opacity: 0;
-		transform: translateY(8px) scale(0.6);
-		animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+		transform: translateY(8px) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	64.67% {
+	70% {
+		opacity: 0;
+		transform: translateY(8px) rotate(0deg);
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	72.778% {
 		opacity: 1;
-		transform: translateY(-1px) scale(1.05);
-		animation-timing-function: ease-in-out;
+		transform: translateY(0) rotate(0deg);
 	}
-	66% {
-		transform: translateY(0) scale(0.98);
-		animation-timing-function: ease-out;
-	}
-	67.5%,
 	100% {
 		opacity: 1;
-		transform: translateY(0) scale(1);
+		transform: translateY(0) rotate(0deg);
 	}
 }
