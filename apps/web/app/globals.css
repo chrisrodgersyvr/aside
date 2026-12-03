@@ -1343,13 +1343,16 @@ footer a {
 	}
 }
 
-/* Sign-in panel: looping chat (18s cycle). Every element is hidden at 0%
-   and 100% of the same 18s timeline, so the loop point is invisible.
-   Timeline (s): typing 0.6 to 2.3, msg 1 at 2.3; typing 3.0 to 4.5, pause,
-   5.1 to 6.1, msg 2 at 6.1; think, typing 7.9 to 9.3, msg 3 at 9.3, small
-   head shake at 9.9; beat, typing 10.5 to 12.6, msg 4 at 12.6; hold, fade
-   out 16.6 to 17.4. Bubbles are opaque so the tail can overlap the body by
-   6px with no seam (cream = 10% ink over --aside-green). */
+/* Sign-in panel: looping chat (16.8s cycle). Every element is hidden at 0%
+   and 100% of the same 16.8s timeline, so the loop point is invisible.
+   Timeline (s): typing 0.47 to 2.17, msg 1 at 2.17; typing 2.72 to 4.22,
+   pause, 4.69 to 5.69, msg 2 at 5.69; think, typing 7.09 to 8.49, msg 3 at
+   8.49, small head shake at 9.09; beat, typing 9.43 to 11.53, msg 4 at
+   11.53; hold, fade out 15.53 to 16.33. Only the idle waits were cut from
+   the 18s version (about 22%); every pop-in, typing run, shake, the hold and
+   the fade keep their 18s durations, so retime in seconds, not by scaling.
+   Bubbles are opaque so the tail can overlap the body by 6px with no seam
+   (cream = 10% ink over --aside-green). */
 .aside-chat {
 	display: none;
 	flex-direction: column;
@@ -1447,7 +1450,7 @@ footer a {
 
 @media (prefers-reduced-motion: no-preference) {
 	.aside-chat {
-		animation: aside-chat-out 18s linear infinite;
+		animation: aside-chat-out 16.8s linear infinite;
 	}
 
 	.aside-chat-typing > i {
@@ -1463,35 +1466,35 @@ footer a {
 	}
 
 	.aside-chat-row:nth-child(1) > .aside-chat-typing {
-		animation: aside-chat-typing-1 18s linear infinite;
+		animation: aside-chat-typing-1 16.8s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(1) > .aside-chat-msg {
-		animation: aside-chat-msg-1 18s linear infinite;
+		animation: aside-chat-msg-1 16.8s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(2) > .aside-chat-typing {
-		animation: aside-chat-typing-2 18s linear infinite;
+		animation: aside-chat-typing-2 16.8s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(2) > .aside-chat-msg {
-		animation: aside-chat-msg-2 18s linear infinite;
+		animation: aside-chat-msg-2 16.8s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(3) > .aside-chat-typing {
-		animation: aside-chat-typing-3 18s linear infinite;
+		animation: aside-chat-typing-3 16.8s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(3) > .aside-chat-msg {
-		animation: aside-chat-msg-3 18s linear infinite;
+		animation: aside-chat-msg-3 16.8s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(4) > .aside-chat-typing {
-		animation: aside-chat-typing-4 18s linear infinite;
+		animation: aside-chat-typing-4 16.8s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(4) > .aside-chat-msg {
-		animation: aside-chat-msg-4 18s linear infinite;
+		animation: aside-chat-msg-4 16.8s linear infinite;
 	}
 }
 
@@ -1500,12 +1503,12 @@ footer a {
 		opacity: 1;
 		transform: translateY(0);
 	}
-	92.222% {
+	92.44% {
 		opacity: 1;
 		transform: translateY(0);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	96.667% {
+	97.203% {
 		opacity: 0;
 		transform: translateY(-8px);
 	}
@@ -1521,21 +1524,21 @@ footer a {
 		transform: translateY(6px);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	3.333% {
+	2.797% {
 		opacity: 0;
 		transform: translateY(6px);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	5.556% {
+	5.179% {
 		opacity: 1;
 		transform: translateY(0);
 	}
-	12.778% {
+	12.917% {
 		opacity: 1;
 		transform: translateY(0);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	13.889% {
+	14.107% {
 		opacity: 0;
 		transform: translateY(0);
 	}
@@ -1551,12 +1554,12 @@ footer a {
 		transform: translateY(8px) rotate(0deg);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	12.778% {
+	12.917% {
 		opacity: 0;
 		transform: translateY(8px) rotate(0deg);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	15.556% {
+	15.893% {
 		opacity: 1;
 		transform: translateY(0) rotate(0deg);
 	}
@@ -1572,39 +1575,39 @@ footer a {
 		transform: translateY(6px);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	16.667% {
+	16.191% {
 		opacity: 0;
 		transform: translateY(6px);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	18.889% {
+	18.572% {
 		opacity: 1;
 		transform: translateY(0);
 	}
-	25% {
+	25.119% {
 		opacity: 1;
 		transform: translateY(0);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	26.111% {
+	26.309% {
 		opacity: 0;
 		transform: translateY(0);
 	}
-	28.333% {
+	27.916% {
 		opacity: 0;
 		transform: translateY(6px);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	30.556% {
+	30.298% {
 		opacity: 1;
 		transform: translateY(0);
 	}
-	33.889% {
+	33.869% {
 		opacity: 1;
 		transform: translateY(0);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	35% {
+	35.06% {
 		opacity: 0;
 		transform: translateY(0);
 	}
@@ -1620,12 +1623,12 @@ footer a {
 		transform: translateY(8px) rotate(0deg);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	33.889% {
+	33.869% {
 		opacity: 0;
 		transform: translateY(8px) rotate(0deg);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	36.667% {
+	36.846% {
 		opacity: 1;
 		transform: translateY(0) rotate(0deg);
 	}
@@ -1641,21 +1644,21 @@ footer a {
 		transform: translateY(6px);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	43.889% {
+	42.203% {
 		opacity: 0;
 		transform: translateY(6px);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	46.111% {
+	44.583% {
 		opacity: 1;
 		transform: translateY(0);
 	}
-	51.667% {
+	50.536% {
 		opacity: 1;
 		transform: translateY(0);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	52.778% {
+	51.726% {
 		opacity: 0;
 		transform: translateY(0);
 	}
@@ -1671,29 +1674,29 @@ footer a {
 		transform: translateY(8px) rotate(0deg);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	51.667% {
+	50.536% {
 		opacity: 0;
 		transform: translateY(8px) rotate(0deg);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	54.444% {
+	53.511% {
 		opacity: 1;
 		transform: translateY(0) rotate(0deg);
 	}
-	55% {
+	54.107% {
 		opacity: 1;
 		transform: translateY(0) rotate(0deg);
 		animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 	}
-	56% {
+	55.179% {
 		transform: translateY(0) rotate(-2deg);
 		animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 	}
-	57.222% {
+	56.488% {
 		transform: translateY(0) rotate(1.2deg);
 		animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 	}
-	58.444% {
+	57.797% {
 		opacity: 1;
 		transform: translateY(0) rotate(0deg);
 	}
@@ -1709,21 +1712,21 @@ footer a {
 		transform: translateY(6px);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	58.333% {
+	56.131% {
 		opacity: 0;
 		transform: translateY(6px);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	60.556% {
+	58.512% {
 		opacity: 1;
 		transform: translateY(0);
 	}
-	70% {
+	68.631% {
 		opacity: 1;
 		transform: translateY(0);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	71.111% {
+	69.821% {
 		opacity: 0;
 		transform: translateY(0);
 	}
@@ -1739,12 +1742,12 @@ footer a {
 		transform: translateY(8px) rotate(0deg);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	70% {
+	68.631% {
 		opacity: 0;
 		transform: translateY(8px) rotate(0deg);
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	72.778% {
+	71.607% {
 		opacity: 1;
 		transform: translateY(0) rotate(0deg);
 	}
