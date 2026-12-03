@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SourceNotice } from "@/components/SourceNotice";
 import { PRODUCT_NAME } from "@/lib/brand";
+import { AuthChat } from "./auth-chat";
 
 export const authInputClass =
 	"px-5 w-full h-14 text-base leading-6 bg-white rounded-2xl outline-none transition-shadow shadow-[inset_0_0_0_1px_rgba(13,42,27,0.14)] placeholder:text-[#8a968c] focus:shadow-[inset_0_0_0_2px_var(--aside-green)] disabled:opacity-60";
@@ -48,6 +49,7 @@ export function AuthFrame({
 					<span className="aside-wordmark text-[40px] lg:text-[48px]">
 						{PRODUCT_NAME.toLowerCase()}
 					</span>
+					{headline ? null : <AuthChat />}
 					{headline ? (
 						<h1 className="aside-display max-w-[13ch] text-[36px] leading-[38px] tracking-[-0.035em] lg:max-w-[13ch] lg:text-[72px] lg:leading-[72px] lg:tracking-[-0.04em]">
 							{headline}
