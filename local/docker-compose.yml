@@ -1,0 +1,71 @@
+# Local-only stack for running the web app on this Mac. Not for production.
+name: video-local
+
+services:
+  mysql:
+    container_name: video-mysql
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: cap
+      MYSQL_USER: cap
+      MYSQL_PASSWORD: local-db-pwd
+      MYSQL_ROOT_PASSWORD: local-root-pwd
+    command:
+      - --max_connections=500
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:3317:3306"
+    volumes:
+      - ${VIDEO_DATA_DIR:-./data}/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ucap", "-plocal-db-pwd"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  minio:
+    container_name: video-minio
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: video-local
+      MINIO_ROOT_PASSWORD: video-local-secret
+    ports:
+      - "127.0.0.1:9100:9000"
+      - "127.0.0.1:9101:9001"
+    volumes:
+      - ${VIDEO_DATA_DIR:-./data}/minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Creates the bucket with NO anonymous policy: every read goes through a
+  # presigned URL issued after an access check (see issue #4406).
+  minio-setup:
+    container_name: video-minio-setup
+    image: pgsty/mc:RELEASE.2026-09-16T00-00-00Z@sha256:cfc83108c3abb371f8fb84d99c1fdc88f8c237e022409b0081fb7c0a3be634dd
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 video-local video-local-secret;
+      mc mb local/cap --ignore-existing;
+      mc anonymous set private local/cap;
+      exit 0;
+      "
+
+  mailpit:
+    container_name: video-mailpit
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8125:8025"
+      - "127.0.0.1:1125:1025"
+

@@ -1,0 +1,23 @@
+{
+	"name": "Aside",
+	"short_name": "Aside",
+	"description": "Walkthroughs you send as one link.",
+	"icons": [
+		{
+			"src": "/android-chrome-192x192.png",
+			"sizes": "192x192",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/android-chrome-512x512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any"
+		}
+	],
+	"theme_color": "#0D2A1B",
+	"background_color": "#0D2A1B",
+	"display": "standalone",
+	"start_url": "/dashboard/caps"
+}

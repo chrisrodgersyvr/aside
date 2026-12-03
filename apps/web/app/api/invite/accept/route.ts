@@ -1,0 +1,106 @@
+import { db } from "@cap/database";
+import { isCrossSiteCookieWrite } from "@cap/database/auth/request-site";
+import { getCurrentUser } from "@cap/database/auth/session";
+import { nanoId } from "@cap/database/helpers";
+import {
+	organizationInvites,
+	organizationMembers,
+	users,
+} from "@cap/database/schema";
+import { and, eq } from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server";
+import { normalizeAssignableOrganizationRole } from "@/lib/permissions/roles";
+
+export async function POST(request: NextRequest) {
+	const user = isCrossSiteCookieWrite(request) ? null : await getCurrentUser();
+	if (!user) {
+		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+	}
+
+	let inviteId: unknown;
+	try {
+		({ inviteId } = await request.json());
+	} catch {
+		return NextResponse.json(
+			{ error: "Invalid request body" },
+			{ status: 400 },
+		);
+	}
+
+	if (typeof inviteId !== "string" || !inviteId) {
+		return NextResponse.json({ error: "Invalid invite ID" }, { status: 400 });
+	}
+
+	try {
+		await db().transaction(async (tx) => {
+			const [invite] = await tx
+				.select()
+				.from(organizationInvites)
+				.where(eq(organizationInvites.id, inviteId))
+				.for("update");
+
+			if (!invite || invite.status !== "pending") {
+				throw new Error("INVITE_NOT_FOUND");
+			}
+
+			if (user.email.toLowerCase() !== invite.invitedEmail.toLowerCase()) {
+				throw new Error("EMAIL_MISMATCH");
+			}
+
+			const [existingMembership] = await tx
+				.select({ id: organizationMembers.id })
+				.from(organizationMembers)
+				.where(
+					and(
+						eq(organizationMembers.organizationId, invite.organizationId),
+						eq(organizationMembers.userId, user.id),
+					),
+				)
+				.limit(1);
+
+			if (!existingMembership) {
+				const role =
+					normalizeAssignableOrganizationRole(invite.role) ?? "member";
+				await tx.insert(organizationMembers).values({
+					id: nanoId(),
+					organizationId: invite.organizationId,
+					userId: user.id,
+					role,
+				});
+			}
+
+			const userUpdate: Partial<typeof users.$inferInsert> = {
+				activeOrganizationId: invite.organizationId,
+				marketingOrigin: "teammate",
+			};
+			if (!user.defaultOrgId) {
+				userUpdate.defaultOrgId = invite.organizationId;
+			}
+
+			await tx.update(users).set(userUpdate).where(eq(users.id, user.id));
+
+			await tx
+				.delete(organizationInvites)
+				.where(eq(organizationInvites.id, inviteId));
+		});
+
+		return NextResponse.json({ success: true });
+	} catch (error) {
+		if (error instanceof Error) {
+			if (error.message === "INVITE_NOT_FOUND") {
+				return NextResponse.json(
+					{ error: "Invite not found" },
+					{ status: 404 },
+				);
+			}
+			if (error.message === "EMAIL_MISMATCH") {
+				return NextResponse.json({ error: "Email mismatch" }, { status: 403 });
+			}
+		}
+		console.error("Error accepting invite:", error);
+		return NextResponse.json(
+			{ error: "Internal server error" },
+			{ status: 500 },
+		);
+	}
+}
