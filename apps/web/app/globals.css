@@ -1343,15 +1343,13 @@ footer a {
 	}
 }
 
-/* Sign-in panel: looping chat (15.3s cycle). Every element is hidden at 0%
-   and 100% of the same 15.3s timeline, so the loop point is invisible.
-   Timeline (s): typing 0.51 to 1.96, msg 1 at 1.96; typing 2.55 to 3.83,
-   pause, 4.34 to 5.19, msg 2 at 5.19; think, typing 6.72 to 7.91, msg 3 at
-   7.91, small head shake at 8.42; beat, typing 8.93 to 10.71, msg 4 at
-   10.71; hold, fade out 14.11 to 14.79. Keyframes are percentages, so the
-   whole timeline scales with the duration. Bubbles are opaque so the tail
-   can overlap the body by 6px with no seam (cream = 10% ink over
-   --aside-green). */
+/* Sign-in panel: looping chat (18s cycle). Every element is hidden at 0%
+   and 100% of the same 18s timeline, so the loop point is invisible.
+   Timeline (s): typing 0.6 to 2.3, msg 1 at 2.3; typing 3.0 to 4.5, pause,
+   5.1 to 6.1, msg 2 at 6.1; think, typing 7.9 to 9.3, msg 3 at 9.3, small
+   head shake at 9.9; beat, typing 10.5 to 12.6, msg 4 at 12.6; hold, fade
+   out 16.6 to 17.4. Bubbles are opaque so the tail can overlap the body by
+   6px with no seam (cream = 10% ink over --aside-green). */
 .aside-chat {
 	display: none;
 	flex-direction: column;
@@ -1449,7 +1447,7 @@ footer a {
 
 @media (prefers-reduced-motion: no-preference) {
 	.aside-chat {
-		animation: aside-chat-out 15.3s linear infinite;
+		animation: aside-chat-out 18s linear infinite;
 	}
 
 	.aside-chat-typing > i {
@@ -1465,35 +1463,35 @@ footer a {
 	}
 
 	.aside-chat-row:nth-child(1) > .aside-chat-typing {
-		animation: aside-chat-typing-1 15.3s linear infinite;
+		animation: aside-chat-typing-1 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(1) > .aside-chat-msg {
-		animation: aside-chat-msg-1 15.3s linear infinite;
+		animation: aside-chat-msg-1 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(2) > .aside-chat-typing {
-		animation: aside-chat-typing-2 15.3s linear infinite;
+		animation: aside-chat-typing-2 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(2) > .aside-chat-msg {
-		animation: aside-chat-msg-2 15.3s linear infinite;
+		animation: aside-chat-msg-2 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(3) > .aside-chat-typing {
-		animation: aside-chat-typing-3 15.3s linear infinite;
+		animation: aside-chat-typing-3 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(3) > .aside-chat-msg {
-		animation: aside-chat-msg-3 15.3s linear infinite;
+		animation: aside-chat-msg-3 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(4) > .aside-chat-typing {
-		animation: aside-chat-typing-4 15.3s linear infinite;
+		animation: aside-chat-typing-4 18s linear infinite;
 	}
 
 	.aside-chat-row:nth-child(4) > .aside-chat-msg {
-		animation: aside-chat-msg-4 15.3s linear infinite;
+		animation: aside-chat-msg-4 18s linear infinite;
 	}
 }
 
