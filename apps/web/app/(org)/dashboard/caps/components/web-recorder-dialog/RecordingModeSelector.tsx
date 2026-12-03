@@ -1,13 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import {
-	AppWindow,
-	CameraIcon,
-	Globe,
-	type LucideIcon,
-	MonitorIcon,
-} from "lucide-react";
+import { AppWindow, Globe, type LucideIcon, MonitorIcon } from "lucide-react";
 
 export type RecordingMode = "fullscreen" | "window" | "tab" | "camera";
 
@@ -21,8 +15,10 @@ const OPTIONS: { value: RecordingMode; label: string; icon: LucideIcon }[] = [
 	{ value: "fullscreen", label: "Full screen", icon: MonitorIcon },
 	{ value: "window", label: "Window", icon: AppWindow },
 	{ value: "tab", label: "Browser tab", icon: Globe },
-	{ value: "camera", label: "Camera", icon: CameraIcon },
 ];
+// "camera" (camera only, no screen) stays in the type for phones, which cannot
+// share a screen and fall back to it automatically. It is no longer offered here:
+// the face circle is its own on/off control beside this picker.
 
 export const RecordingModeSelector = ({
 	mode,
@@ -32,7 +28,7 @@ export const RecordingModeSelector = ({
 	<div
 		role="radiogroup"
 		aria-label="What to record"
-		className="grid w-full grid-cols-2 gap-1 rounded-3xl bg-[rgba(238,245,228,0.08)] p-1 sm:flex sm:w-auto sm:rounded-full"
+		className="grid w-full grid-cols-3 gap-1 rounded-3xl bg-[rgba(238,245,228,0.08)] p-1 sm:flex sm:w-auto sm:rounded-full"
 	>
 		{OPTIONS.map(({ value, label, icon: Icon }) => {
 			const on = mode === value;

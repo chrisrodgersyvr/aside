@@ -27,6 +27,8 @@ interface RecorderStageProps {
 	bubbleRef: Ref<StageCameraBubbleHandle>;
 	cannotRecord: boolean;
 	phoneNote: boolean;
+	/** The camera switch is off: no face circle, screen only. */
+	cameraOff?: boolean;
 	onNavigateAway: () => void;
 	onCancelCountdown: () => void;
 }
@@ -63,6 +65,7 @@ export const RecorderStage = ({
 	portraitName,
 	bubbleRef,
 	cannotRecord,
+	cameraOff = false,
 	phoneNote,
 	onNavigateAway,
 	onCancelCountdown,
@@ -206,7 +209,7 @@ export const RecorderStage = ({
 	} else if (mode === "camera") {
 		content = (
 			<>
-					<StageText title="Just you, on camera.">
+				<StageText title="Just you, on camera.">
 					{cameraId
 						? "Press Record when you are ready."
 						: "Choose a camera below, then press Record."}
@@ -216,7 +219,9 @@ export const RecorderStage = ({
 	} else {
 		content = (
 			<StageText title="Your screen shows here when you press Record.">
-				Pick what to share. Your camera circle records with you.
+				{cameraOff
+					? "Pick what to share. Your camera is off, so it is just the screen."
+					: "Pick what to share. Your camera circle records with you."}
 			</StageText>
 		);
 	}
@@ -234,7 +239,7 @@ export const RecorderStage = ({
 					</p>
 				)}
 			</div>
-			{idle && !cannotRecord && (
+			{idle && !cannotRecord && !(cameraOff && mode !== "camera") && (
 				<StageCameraBubble
 					ref={bubbleRef}
 					cameraId={cameraId}

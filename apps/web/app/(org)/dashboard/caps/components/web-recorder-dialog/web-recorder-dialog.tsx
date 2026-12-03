@@ -17,6 +17,7 @@ import {
 	CameraPreviewWindow,
 	type CameraPreviewWindowHandle,
 } from "./CameraPreviewWindow";
+import { CameraToggle, readCameraOn, writeCameraOn } from "./camera-toggle";
 import { DeviceSelect } from "./device-select";
 import { InProgressRecordingBar } from "./InProgressRecordingBar";
 import { MicrophoneUnavailablePrompt } from "./MicrophoneUnavailablePrompt";
@@ -111,6 +112,13 @@ export const WebRecorderDialog = ({
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const [recordingMode, setRecordingMode] =
 		useState<RecordingMode>("fullscreen");
+	// Whether the face circle records with the screen. Remembered between visits.
+	const [cameraOn, setCameraOnState] = useState(true);
+	useEffect(() => setCameraOnState(readCameraOn()), []);
+	const setCameraOn = useCallback((on: boolean) => {
+		setCameraOnState(on);
+		writeCameraOn(on);
+	}, []);
 	const [noMicPromptOpen, setNoMicPromptOpen] = useState(false);
 	const [requestingMic, setRequestingMic] = useState(false);
 	const dialogContentRef = useRef<HTMLDivElement>(null);
@@ -192,13 +200,24 @@ export const WebRecorderDialog = ({
 
 	useEffect(() => {
 		if (
-			recordingMode === "camera" &&
+			(recordingMode === "camera" || cameraOn) &&
 			!selectedCameraId &&
 			availableCameras.length > 0
 		) {
 			setSelectedCameraId(availableCameras[0]?.deviceId ?? null);
 		}
-	}, [recordingMode, selectedCameraId, availableCameras, setSelectedCameraId]);
+	}, [
+		recordingMode,
+		cameraOn,
+		selectedCameraId,
+		availableCameras,
+		setSelectedCameraId,
+	]);
+
+	// The device stays chosen while the camera is off, so turning it back on
+	// returns to the same camera. Camera-only recording (phones) ignores the switch.
+	const activeCameraId =
+		recordingMode === "camera" || cameraOn ? selectedCameraId : null;
 
 	const {
 		phase,
@@ -235,7 +254,7 @@ export const WebRecorderDialog = ({
 		selectedMicId,
 		micEnabled,
 		recordingMode,
-		selectedCameraId,
+		selectedCameraId: activeCameraId,
 		countdownSeconds: COUNTDOWN_SECONDS,
 		onRecordingSurfaceDetected: (mode) => {
 			setRecordingMode(mode);
@@ -368,7 +387,7 @@ export const WebRecorderDialog = ({
 	const showInProgressBar =
 		stageHidden && (isRecording || finishing || phase === "error");
 	const showCameraPreview =
-		Boolean(selectedCameraId) &&
+		Boolean(activeCameraId) &&
 		recordingMode !== "camera" &&
 		(isSettingUp || isRecording);
 
@@ -494,7 +513,7 @@ export const WebRecorderDialog = ({
 		}
 
 		return (
-			<div className="flex flex-wrap items-center gap-x-4 gap-y-4">
+			<div className="flex flex-wrap items-center gap-x-3 gap-y-4">
 				{!screenUnavailable && (
 					<RecordingModeSelector
 						mode={recordingMode}
@@ -507,15 +526,37 @@ export const WebRecorderDialog = ({
 						screenUnavailable ? "grid w-full grid-cols-2 gap-2" : "contents"
 					}
 				>
-					<DeviceSelect
-						kind="camera"
-						devices={availableCameras}
-						selectedId={selectedCameraId}
-						dialogOpen={open}
-						disabled={isBusy}
-						onChange={handleCameraChange}
-						onRefresh={refreshCameras}
-					/>
+					{screenUnavailable ? (
+						<DeviceSelect
+							kind="camera"
+							devices={availableCameras}
+							selectedId={selectedCameraId}
+							dialogOpen={open}
+							disabled={isBusy}
+							onChange={handleCameraChange}
+							onRefresh={refreshCameras}
+						/>
+					) : (
+						<div className="flex w-full flex-wrap items-start gap-2 sm:w-auto sm:flex-nowrap">
+							<CameraToggle
+								on={cameraOn}
+								disabled={isBusy}
+								onChange={setCameraOn}
+							/>
+							{cameraOn && (
+								<DeviceSelect
+									kind="camera"
+									devices={availableCameras}
+									selectedId={selectedCameraId}
+									dialogOpen={open}
+									disabled={isBusy}
+									hideOff
+									onChange={handleCameraChange}
+									onRefresh={refreshCameras}
+								/>
+							)}
+						</div>
+					)}
 					<DeviceSelect
 						kind="microphone"
 						devices={availableMics}
@@ -577,12 +618,13 @@ export const WebRecorderDialog = ({
 							isRecording={isRecording}
 							durationMs={durationMs}
 							uploadPercent={uploadPercent}
-							cameraId={selectedCameraId}
+							cameraId={activeCameraId}
 							portraitImage={user.imageUrl}
 							portraitName={user.name}
 							bubbleRef={stageBubbleRef}
 							cannotRecord={cannotRecord}
 							phoneNote={screenUnavailable && !cannotRecord}
+							cameraOff={!cameraOn}
 							onNavigateAway={() => handleOpenChange(false)}
 							onCancelCountdown={cancelCountdown}
 						/>
@@ -689,11 +731,11 @@ export const WebRecorderDialog = ({
 					isRestarting={isRestarting}
 				/>
 			)}
-			{showCameraPreview && selectedCameraId && (
+			{showCameraPreview && activeCameraId && (
 				<CameraPreviewWindow
 					ref={cameraPreviewRef}
-					cameraId={selectedCameraId}
-					onClose={() => handleCameraChange(null)}
+					cameraId={activeCameraId}
+					onClose={() => setCameraOn(false)}
 				/>
 			)}
 		</>

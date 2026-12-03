@@ -16,6 +16,8 @@ interface DeviceSelectProps {
 	disabled?: boolean;
 	onChange: (deviceId: string | null) => void;
 	onRefresh: () => Promise<void> | void;
+	/** Leave out the "off" choice when a separate control turns the device off. */
+	hideOff?: boolean;
 }
 
 const OFF_VALUE = "__off__";
@@ -49,6 +51,7 @@ export const DeviceSelect = ({
 	disabled = false,
 	onChange,
 	onRefresh,
+	hideOff = false,
 }: DeviceSelectProps) => {
 	const copy = COPY[kind];
 	const { state, requestPermission } = useMediaPermission(kind, dialogOpen);
@@ -86,7 +89,7 @@ export const DeviceSelect = ({
 	const message = isDenied ? copy.denied : missing ? copy.none : null;
 
 	return (
-		<div className="flex w-full flex-col gap-2 sm:w-[216px]">
+		<div className="flex w-full flex-col gap-2 sm:w-[188px]">
 			{needsPermission ? (
 				<button
 					type="button"
@@ -129,9 +132,11 @@ export const DeviceSelect = ({
 						}
 						className="h-full min-w-0 flex-1 cursor-pointer appearance-none overflow-hidden text-ellipsis whitespace-nowrap bg-transparent font-medium focus:outline-none disabled:cursor-not-allowed"
 					>
-						<option value={OFF_VALUE} className="bg-[#0D2A1B] text-[#EEF5E4]">
-							{copy.off}
-						</option>
+						{(!hideOff || !on) && (
+							<option value={OFF_VALUE} className="bg-[#0D2A1B] text-[#EEF5E4]">
+								{copy.off}
+							</option>
+						)}
 						{devices.map((device, index) => (
 							<option
 								key={device.deviceId}
