@@ -8,6 +8,10 @@ import { signOut } from "next-auth/react";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import {
+	inviteFromWaitlist,
+	type WaitlistOverview,
+} from "@/actions/aside/waitlist";
+import {
 	inviteToWorkspace,
 	removeWorkspaceInvite,
 	removeWorkspaceMember,
@@ -62,7 +66,13 @@ function FieldLabel({ id, children }: { id: string; children: string }) {
 	);
 }
 
-export const Settings = ({ people }: { people: WorkspacePerson[] }) => {
+export const Settings = ({
+	people,
+	waitlist,
+}: {
+	people: WorkspacePerson[];
+	waitlist: WaitlistOverview | null;
+}) => {
 	const router = useRouter();
 	const { user } = useDashboardContext();
 	const rpc = useRpcClient();
@@ -236,7 +246,7 @@ export const Settings = ({ people }: { people: WorkspacePerson[] }) => {
 
 			<Section
 				title="People"
-				hint="Only people you invite can sign in. They get an email with a link."
+				hint="People you invite join your workspace. They get an email with a link."
 			>
 				<form
 					className="flex flex-col gap-2"
@@ -313,7 +323,91 @@ export const Settings = ({ people }: { people: WorkspacePerson[] }) => {
 				</ul>
 			</Section>
 
+			{waitlist && <Waitlist overview={waitlist} />}
+
 			<SourceNotice className="mt-6 text-[var(--aside-muted)]" />
 		</main>
 	);
 };
+
+const waitlistDate = (iso: string) =>
+	new Date(iso).toLocaleDateString(undefined, {
+		month: "short",
+		day: "numeric",
+		year: "numeric",
+	});
+
+// Only the owner gets this section. Invites from here never use an open spot.
+function Waitlist({ overview }: { overview: WaitlistOverview }) {
+	const router = useRouter();
+	const { used, limit } = overview.openSignups;
+	const waiting = overview.entries.filter((entry) => !entry.invitedAt).length;
+	const invite = useMutation({
+		mutationFn: (id: string) => inviteFromWaitlist(id),
+		onSuccess: () => {
+			toast.success("Invite sent");
+			router.refresh();
+		},
+		onError: (error) =>
+			toast.error(
+				error instanceof Error ? error.message : "Could not send the invite",
+			),
+	});
+
+	return (
+		<Section
+			title="Waitlist"
+			hint={`Open signup: ${Math.min(used, limit)} of ${limit} spots taken. Your invites skip the line and never use a spot.`}
+		>
+			{overview.entries.length === 0 ? (
+				<p className="text-base leading-6 text-[var(--aside-ink-soft)]">
+					Nobody is waiting.
+					{used >= limit
+						? " The sign-in page offers the waitlist while every spot is taken."
+						: " The waitlist opens once every spot is taken."}
+				</p>
+			) : (
+				<>
+					<p className="text-sm font-semibold leading-5">
+						{waiting === 0
+							? "Everyone here has an invite."
+							: `${waiting} waiting`}
+					</p>
+					<ul className="flex flex-col">
+						{overview.entries.map((entry) => (
+							<li
+								key={entry.id}
+								className="flex gap-3 items-center py-3 border-t border-[var(--aside-page)]"
+							>
+								<div className="flex flex-col flex-1 min-w-0">
+									<span className="text-base font-semibold leading-6 truncate">
+										{entry.email}
+									</span>
+									<span className="text-sm leading-5 text-[var(--aside-ink-soft)]">
+										Joined {waitlistDate(entry.createdAt)}
+									</span>
+								</div>
+								{entry.invitedAt ? (
+									<span className="text-sm font-semibold leading-5 text-[var(--aside-ink-soft)]">
+										Invited {waitlistDate(entry.invitedAt)}
+									</span>
+								) : (
+									<button
+										type="button"
+										className={quietButtonClass}
+										disabled={invite.isPending}
+										onClick={() => invite.mutate(entry.id)}
+									>
+										{invite.isPending && invite.variables === entry.id
+											? "Sending"
+											: "Invite"}
+									</button>
+								)}
+							</li>
+						))}
+					</ul>
+				</>
+			)}
+		</Section>
+	);
+}

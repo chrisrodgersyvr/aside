@@ -78,6 +78,7 @@
 		"./auth/sso-state": "./auth/sso-state.ts",
 		"./schema": "./schema.ts",
 		"./video-sharing-default": "./video-sharing-default.ts",
+		"./aside-limits": "./aside-limits.ts",
 		"./pro-seat-subscription": "./pro-seat-subscription.ts",
 		"./organization-pointer": "./organization-pointer.ts",
 		"./referrals": "./referrals.ts",

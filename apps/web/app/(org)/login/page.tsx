@@ -1,3 +1,4 @@
+import { selfServeStatus } from "@cap/database/aside-limits";
 import { getCurrentUser } from "@cap/database/auth/session";
 import { serverEnv } from "@cap/env";
 import type { Metadata } from "next";
@@ -16,21 +17,22 @@ export default async function LoginPage(props: {
 		error?: string | string[];
 	}>;
 }) {
-	const [searchParams, session] = await Promise.all([
+	const [searchParams, session, openSignup] = await Promise.all([
 		props.searchParams,
 		getCurrentUser(),
+		selfServeStatus().catch(() => ({ full: false })),
 	]);
 	const error = Array.isArray(searchParams.error)
 		? searchParams.error[0]
 		: searchParams.error;
 
-	if (session && error !== "SignupBlocked") {
+	if (session && error !== "SignupBlocked" && error !== "AsideFull") {
 		redirect(getSafeNextPath(searchParams.next, serverEnv().WEB_URL));
 	}
 
 	return (
-		<AuthFrame>
-			<LoginForm />
+		<AuthFrame showCoffee>
+			<LoginForm full={openSignup.full} />
 		</AuthFrame>
 	);
 }

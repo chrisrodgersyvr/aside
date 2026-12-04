@@ -147,9 +147,16 @@ export const users = mysqlTable(
 		marketingOrigin: varchar("marketingOrigin", { length: 20 })
 			.notNull()
 			.default("unknown"),
+		// Aside: "self_serve" for accounts made through open signup (they count
+		// toward ASIDE_SELF_SERVE_LIMIT), "invite" for the allowlist and the
+		// owner's invites. Older accounts are null and never count.
+		signupSource: varchar("signupSource", { length: 16 }).$type<
+			"self_serve" | "invite"
+		>(),
 	},
 	(table) => ({
 		emailIndex: uniqueIndex("email_idx").on(table.email),
+		signupSourceIndex: index("signup_source_idx").on(table.signupSource),
 	}),
 );
 
@@ -2528,4 +2535,17 @@ export const meetingAudioUsage = mysqlTable(
 		units: int("units").notNull().default(0),
 	},
 	(table) => [primaryKey({ columns: [table.userId, table.day] })],
+);
+
+// Aside: people who asked for a spot while open signup was full. The owner
+// sees them in Settings > People and invites them with one click.
+export const asideWaitlist = mysqlTable(
+	"aside_waitlist",
+	{
+		id: nanoId("id").notNull().primaryKey(),
+		email: varchar("email", { length: 255 }).notNull(),
+		createdAt: timestamp("createdAt").notNull().defaultNow(),
+		invitedAt: timestamp("invitedAt"),
+	},
+	(table) => [uniqueIndex("aside_waitlist_email_idx").on(table.email)],
 );

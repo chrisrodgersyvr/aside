@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 const MESSAGES: { side: "a" | "b"; text: ReactNode }[] = [
 	{ side: "a", text: "I need to update the boss!" },
-	{ side: "b", text: "Isn’t he in Hawaii with his hot wife?" },
+	{ side: "b", text: "Isn’t he in Hawaii with his fam?" },
 	{ side: "a", text: "Ah, shit that’s right…" },
 	{
 		side: "b",

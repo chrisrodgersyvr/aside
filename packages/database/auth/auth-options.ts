@@ -33,7 +33,10 @@ import {
 import { DrizzleAdapter } from "./drizzle-adapter.ts";
 import { signInTimestamp } from "./fresh-sign-in.ts";
 import { GoogleOneTapProvider } from "./google-one-tap.ts";
-import { mayUseInviteOnlySignIn, sessionMaxAgeSeconds } from "./invite-only.ts";
+import {
+	inviteOnlySignInDecision,
+	sessionMaxAgeSeconds,
+} from "./invite-only.ts";
 import { verifyPasskeySignIn } from "./passkeys.ts";
 import {
 	provisionSsoMembership,
@@ -491,9 +494,11 @@ export const authOptions = (
 				}
 
 				if (serverEnv().CAP_SIGNUP_MODE === "invite-only") {
-					if (!(await mayUseInviteOnlySignIn(userEmail))) {
-						console.warn(`Invite-only: sign-in refused for ${userEmail}`);
-						return loginErrorUrl("SignupBlocked");
+					// Checked when the code is requested and again when it is
+					// used, so a spot that filled in between is still refused.
+					if ((await inviteOnlySignInDecision(userEmail)) === "full") {
+						console.warn(`Open signup full: sign-in refused for ${userEmail}`);
+						return loginErrorUrl("AsideFull");
 					}
 				}
 

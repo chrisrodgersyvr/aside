@@ -3,13 +3,15 @@
 import type { Folder, Video } from "@cap/web-domain";
 import { useStore } from "@tanstack/react-store";
 import clsx from "clsx";
-import { Play, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AsideDialog } from "@/components/AsideDialog";
-import { SignedImageUrl } from "@/components/SignedImageUrl";
+import { CoffeeLink } from "@/components/CoffeeLink";
+import { FakeRecording } from "@/components/FakeRecording";
+import { PORTRAITS, RotatingPortraits } from "@/components/RotatingPortraits";
 import { SourceNotice } from "@/components/SourceNotice";
 import {
 	type ImageLoadingStatus,
@@ -25,11 +27,10 @@ import {
 	rowDate,
 	rowStatus,
 } from "@/lib/aside-library";
-import { PRODUCT_NAME } from "@/lib/brand";
+import { useEffectMutation, useRpcClient } from "@/lib/EffectRuntime";
 import { formatDuration } from "@/lib/format-duration";
 import { videoShareUrl } from "@/lib/video-share-url";
 import { usePublicEnv } from "@/utils/public-env";
-import { useEffectMutation, useRpcClient } from "@/lib/EffectRuntime";
 import { useDashboardContext } from "../Contexts";
 import { NewFolderDialog } from "./components/NewFolderDialog";
 import { useUploadingContext } from "./UploadingContext";
@@ -54,6 +55,8 @@ export type LibraryVideo = {
 };
 
 type FolderSummary = { id: Folder.FolderId; name: string; count: number };
+
+export type VideoCap = { used: number; limit: number };
 
 const facts = (video: LibraryVideo): LibraryEntryFacts => {
 	let audience: Audience;
@@ -112,10 +115,12 @@ export function AsideLibrary({
 	activeFolderId,
 	query,
 	thumbnails,
+	videoCap,
 }: {
 	videos: LibraryVideo[];
 	latest: LibraryVideo | null;
 	totalCount: number;
+	videoCap: VideoCap;
 	folders: FolderSummary[];
 	activeFolderId: Folder.FolderId | null;
 	query: string;
@@ -124,6 +129,8 @@ export function AsideLibrary({
 	const now = useNow();
 	const router = useRouter();
 	const [newFolderOpen, setNewFolderOpen] = useState(false);
+	const [capOpen, setCapOpen] = useState(false);
+	const capFull = videoCap.used >= videoCap.limit;
 	// Rows deleted here are hidden at once; the refresh brings the counts along.
 	const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
 	const videos = useMemo(
@@ -159,12 +166,18 @@ export function AsideLibrary({
 			<div className="flex flex-col flex-1 w-full">
 				{!query && (
 					<div className="px-4 sm:px-12">
-						<Hero activeFolderId={activeFolderId} />
+						<Hero
+							activeFolderId={activeFolderId}
+							capFull={capFull}
+							onCapReached={() => setCapOpen(true)}
+						/>
 					</div>
 				)}
+				{/* biome-ignore lint/correctness/useUniqueElementIds: one library per page, the cap prompt scrolls here */}
 				<section
+					id="library"
 					className={clsx(
-						"flex flex-col gap-8 px-4 pb-16 sm:px-12 lg:flex-row lg:gap-14 lg:pb-20",
+						"flex flex-col gap-8 scroll-mt-6 px-4 pb-16 sm:px-12 lg:flex-row lg:gap-14 lg:pb-20",
 						query ? "pt-4 lg:pt-8" : "pt-12 lg:pt-20",
 					)}
 				>
@@ -172,6 +185,7 @@ export function AsideLibrary({
 						<h2 className="aside-library-display text-[44px] leading-[48px] tracking-[-0.03em]">
 							Library
 						</h2>
+						<VideoCapMeter cap={videoCap} />
 						<nav
 							aria-label="Folders"
 							className="flex overflow-x-auto gap-1 -mx-4 px-4 pb-1 lg:flex-col lg:overflow-visible lg:mx-0 lg:px-0 lg:pb-0"
@@ -207,6 +221,7 @@ export function AsideLibrary({
 							open={newFolderOpen}
 							onOpenChange={setNewFolderOpen}
 						/>
+						<CoffeeLink variant="card" className="hidden mt-6 lg:flex" />
 					</div>
 					<div className="flex flex-col flex-1 gap-10 min-w-0">
 						{query && (
@@ -255,17 +270,104 @@ export function AsideLibrary({
 						)}
 					</div>
 				</section>
-				<footer className="px-4 pb-10 mt-auto sm:px-12">
+				<footer className="flex flex-col gap-8 px-4 pb-10 mt-auto sm:px-12">
+					<CoffeeLink variant="card" className="max-w-sm lg:hidden" />
 					<SourceNotice className="text-[var(--aside-muted)]" />
 				</footer>
+				<VideoCapDialog
+					open={capOpen}
+					onOpenChange={setCapOpen}
+					cap={videoCap}
+				/>
 			</div>
 		</SeededThumbnailsProvider>
 	);
 }
 
-function Hero({ activeFolderId }: { activeFolderId: Folder.FolderId | null }) {
-	const { user } = useDashboardContext();
+function VideoCapMeter({ cap }: { cap: VideoCap }) {
+	const full = cap.used >= cap.limit;
+	return (
+		<div className="flex flex-col gap-2 w-full max-w-[208px]">
+			<div aria-hidden className="flex gap-1">
+				{Array.from({ length: cap.limit }, (_, index) => (
+					<span
+						// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length meter
+						key={index}
+						className={clsx(
+							"flex-1 h-1.5 rounded-full",
+							index < cap.used
+								? full
+									? "bg-[#9A2B1F]"
+									: "bg-[var(--aside-green)]"
+								: "bg-[#dfe5d7]",
+						)}
+					/>
+				))}
+			</div>
+			<p className="text-sm leading-5 tabular-nums text-[var(--aside-ink-soft)]">
+				{full
+					? `${cap.used} of ${cap.limit}. Delete one to record again.`
+					: `${cap.used} of ${cap.limit} asides`}
+			</p>
+		</div>
+	);
+}
 
+function VideoCapDialog({
+	open,
+	onOpenChange,
+	cap,
+}: {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	cap: VideoCap;
+}) {
+	return (
+		<AsideDialog
+			open={open}
+			onOpenChange={onOpenChange}
+			title="Your library is full"
+		>
+			<div className="flex flex-col gap-6">
+				<p className="text-base leading-6 text-[var(--aside-ink-soft)]">
+					Aside keeps {cap.limit} asides per person, which is how it stays free.
+					Delete one you no longer need and you can record again.
+				</p>
+				<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+					<button
+						type="button"
+						className={quietButton}
+						onClick={() => onOpenChange(false)}
+					>
+						Not now
+					</button>
+					<button
+						type="button"
+						className="aside-pill px-7 h-12 text-sm font-bold rounded-full transition-[filter] bg-[var(--aside-green)] text-[var(--aside-ink)] hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-green)] focus-visible:ring-offset-2"
+						onClick={() => {
+							onOpenChange(false);
+							document
+								.getElementById("library")
+								?.scrollIntoView({ behavior: "smooth", block: "start" });
+						}}
+					>
+						Pick one to delete
+					</button>
+				</div>
+			</div>
+		</AsideDialog>
+	);
+}
+
+function Hero({
+	activeFolderId,
+	capFull,
+	onCapReached,
+}: {
+	activeFolderId: Folder.FolderId | null;
+	capFull: boolean;
+	onCapReached: () => void;
+}) {
 	return (
 		<section className="flex overflow-hidden flex-col-reverse gap-14 p-6 rounded-3xl aside-grain bg-[var(--aside-green)] text-[var(--aside-ink)] sm:p-12 sm:gap-16 lg:flex-row lg:gap-12">
 			<div className="flex flex-col flex-1 gap-8 justify-between min-w-0">
@@ -277,32 +379,26 @@ function Hero({ activeFolderId }: { activeFolderId: Folder.FolderId | null }) {
 						{HERO_LINE}
 					</p>
 				</div>
-				<HeroActions activeFolderId={activeFolderId} />
+				<HeroActions
+					activeFolderId={activeFolderId}
+					capFull={capFull}
+					onCapReached={onCapReached}
+				/>
 			</div>
 			<div className="relative shrink-0 self-start w-full lg:w-[480px]">
-				{/* A blank screen waiting for the next recording, never a real thumbnail. */}
-				<div
-					aria-hidden
-					className="flex justify-center items-center w-full rounded-2xl aspect-video bg-[#1c3d2b]"
-				>
-					<span className="flex justify-center items-center rounded-full border-2 size-20 border-[rgba(198,242,110,0.45)]">
-						<Play
-							aria-hidden
-							className="size-8 translate-x-0.5 fill-[rgba(198,242,110,0.45)] stroke-none"
-						/>
-					</span>
+				{/* A made-up recording loops here, never a real thumbnail. */}
+				<div className="overflow-hidden w-full rounded-2xl aspect-video bg-[#1c3d2b] shadow-[0_24px_48px_-24px_rgba(0,0,0,0.5)]">
+					<FakeRecording />
 				</div>
-				<div
-					aria-hidden
-					className="aside-face left-4 bottom-0 size-[72px] translate-y-1/2 shadow-[0_0_0_4px_var(--aside-green)] lg:left-[-60px] lg:top-[128px] lg:bottom-auto lg:size-[120px] lg:translate-y-0"
-				>
-					<SignedImageUrl
-						image={user.imageUrl}
-						name={user.name ?? PRODUCT_NAME}
-						className="rounded-full size-full"
-						letterClass="aside-display text-3xl lg:text-5xl"
-					/>
-				</div>
+				{/* Stock portraits only: until they are added the bubble is hidden. */}
+				{PORTRAITS.length > 0 && (
+					<div
+						aria-hidden
+						className="aside-face left-4 bottom-0 size-[72px] translate-y-1/2 shadow-[0_0_0_4px_var(--aside-green)] lg:left-[-60px] lg:top-[128px] lg:bottom-auto lg:size-[120px] lg:translate-y-0"
+					>
+						<RotatingPortraits fallback={null} />
+					</div>
+				)}
 			</div>
 		</section>
 	);
@@ -310,8 +406,12 @@ function Hero({ activeFolderId }: { activeFolderId: Folder.FolderId | null }) {
 
 function HeroActions({
 	activeFolderId,
+	capFull,
+	onCapReached,
 }: {
 	activeFolderId: Folder.FolderId | null;
+	capFull: boolean;
+	onCapReached: () => void;
 }) {
 	const { activeOrganization } = useDashboardContext();
 	const { uploadingStore, setUploadStatus } = useUploadingContext();
@@ -323,7 +423,10 @@ function HeroActions({
 			? Math.round(uploadStatus.progress)
 			: null;
 
-	const pickFile = () => inputRef.current?.click();
+	const pickFile = () => {
+		if (capFull) onCapReached();
+		else inputRef.current?.click();
+	};
 
 	const onFile = async (file: File) => {
 		if (!activeOrganization) return;
@@ -332,6 +435,7 @@ function HeroActions({
 			folderId: activeFolderId ?? undefined,
 			orgId: activeOrganization.organization.id,
 			setUploadStatus,
+			onCapReached,
 		});
 		if (ok) router.refresh();
 	};
@@ -340,6 +444,11 @@ function HeroActions({
 		<div className="flex flex-wrap gap-2 items-center">
 			<Link
 				href="/dashboard/caps/record"
+				onClick={(event) => {
+					if (!capFull) return;
+					event.preventDefault();
+					onCapReached();
+				}}
 				className="aside-pill flex gap-3 items-center pr-7 pl-6 h-14 text-base font-bold leading-6 rounded-full transition-[filter] bg-[var(--aside-lime)] text-[var(--aside-green)] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--aside-lime)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aside-green)]"
 			>
 				{/* biome-ignore lint/performance/noImgElement: static 16px icon */}

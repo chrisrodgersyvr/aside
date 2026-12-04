@@ -1,3 +1,4 @@
+import { ASIDE_VIDEO_CAP } from "@cap/database/aside-limits";
 import { nanoId } from "@cap/database/helpers";
 import {
 	findAccessibleOrganization,
@@ -141,6 +142,22 @@ const nextObjectPage = (
 export class Videos extends Effect.Service<Videos>()("Videos", {
 	effect: Effect.gen(function* () {
 		const db = yield* Database;
+
+		// Aside keeps ASIDE_VIDEO_CAP videos per person. The library and the
+		// record page say so before this point; this is the backstop.
+		const ensureUnderVideoCap = (
+			ownerId: (typeof Db.videos.$inferSelect)["ownerId"],
+		) =>
+			Effect.gen(function* () {
+				const [row] = yield* db.use((db) =>
+					db
+						.select({ total: Dz.count() })
+						.from(Db.videos)
+						.where(Dz.eq(Db.videos.ownerId, ownerId)),
+				);
+				if ((row?.total ?? 0) >= ASIDE_VIDEO_CAP)
+					return yield* Effect.fail(new Policy.PolicyDeniedError());
+			});
 
 		const ownerOrOrganizationHasPro = (videoId: Video.VideoId) =>
 			Effect.gen(function* () {
@@ -464,6 +481,7 @@ export class Videos extends Effect.Service<Videos>()("Videos", {
 				if (Option.isNone(maybeVideo))
 					return yield* Effect.fail(new Video.NotFoundError());
 				const [video, password] = maybeVideo.value;
+				yield* ensureUnderVideoCap(video.ownerId);
 
 				const [row] = yield* db.use((db) =>
 					db
@@ -703,6 +721,7 @@ export class Videos extends Effect.Service<Videos>()("Videos", {
 			createInstantRecording: Effect.fn("Videos.createInstantRecording")(
 				function* (input: InstantRecordingCreateInput) {
 					const user = yield* CurrentUser;
+					yield* ensureUnderVideoCap(user.id);
 
 					// Clients keep sending an organization they were removed from
 					// (the extension caches it), so that records into the user's

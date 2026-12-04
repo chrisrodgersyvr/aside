@@ -1,4 +1,5 @@
 import { db } from "@cap/database";
+import { videoCapStatus } from "@cap/database/aside-limits";
 import { getCurrentUser } from "@cap/database/auth/session";
 import {
 	comments,
@@ -47,7 +48,8 @@ export async function AsideLibraryView({
 		isNull(videos.archivedAt),
 	);
 
-	const [folderRows, [totals], [latest]] = await Promise.all([
+	const [videoCap, folderRows, [totals], [latest]] = await Promise.all([
+		videoCapStatus(user.id),
 		db()
 			.select({
 				id: folders.id,
@@ -263,6 +265,7 @@ export async function AsideLibraryView({
 			videos={videosOut}
 			latest={latestOut}
 			totalCount={totals?.count ?? 0}
+			videoCap={{ used: videoCap.used, limit: videoCap.limit }}
 			folders={folderRows}
 			activeFolderId={activeFolder?.id ?? null}
 			query={query}

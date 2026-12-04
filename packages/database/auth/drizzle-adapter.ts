@@ -17,6 +17,7 @@ import {
 	users,
 	verificationTokens,
 } from "../schema.ts";
+import { signupSourceFor } from "./invite-only.ts";
 import type { ValidatedSsoIdentity } from "./sso.ts";
 import { provisionStripeCustomer } from "./stripe-customer.ts";
 
@@ -193,6 +194,9 @@ export function DrizzleAdapter(
 					activeOrganizationId: Organisation.OrganisationId.make(""),
 					marketingOrigin:
 						pendingInvite || ssoIdentity ? "teammate" : "independent",
+					signupSource: ssoIdentity
+						? "invite"
+						: await signupSourceFor(normalizedEmail),
 				});
 				if (ssoIdentity) {
 					await insertUser.onDuplicateKeyUpdate({

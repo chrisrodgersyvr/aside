@@ -112,7 +112,8 @@ async function checkFirewallRateLimit(
 	headersList: Headers,
 	key: string | undefined,
 ): Promise<boolean | undefined> {
-	if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) return undefined;
+	if (process.env.NODE_ENV !== "production" || !process.env.VERCEL)
+		return undefined;
 
 	try {
 		const request = new Request("https://cap.so/api/rate-limit", {
@@ -197,6 +198,10 @@ export const RATE_LIMIT_IDS = {
 	AUTH_OTP_VERIFY: "rl_auth_otp_verify",
 	/** Email OTP / magic-link send (mailbomb + token-reseed guard). Suggested: 10 / 10m per key (email). */
 	AUTH_OTP_SEND: "rl_auth_otp_send",
+	/** Aside: sign-in code requests per client address, on top of the per-email limit, so one address cannot create open-signup accounts in bulk. Suggested: 20 / 10m per IP. */
+	ASIDE_SIGNUP: "rl_aside_signup",
+	/** Aside: waitlist submits per client address and per email. Suggested: 5 / 10m. */
+	ASIDE_WAITLIST: "rl_aside_waitlist",
 	/** Unauthed Loom download/convert (ffmpeg + memory DoS). Suggested: 10 / 1m per IP. */
 	LOOM_DOWNLOAD: "rl_loom_download",
 	/** Unauthed transcript translation (Groq cost). Suggested: 30 / 1m per IP. */
@@ -293,6 +298,8 @@ const FALLBACK_RATE_LIMITS: Record<string, FallbackRateLimit> = {
 	[RATE_LIMIT_IDS.AGENT_LOOM_IMPORT]: { limit: 20, windowMs: MINUTE_MS },
 	[RATE_LIMIT_IDS.AUTH_OTP_VERIFY]: { limit: 20, windowMs: 10 * MINUTE_MS },
 	[RATE_LIMIT_IDS.AUTH_OTP_SEND]: { limit: 10, windowMs: 10 * MINUTE_MS },
+	[RATE_LIMIT_IDS.ASIDE_SIGNUP]: { limit: 20, windowMs: 10 * MINUTE_MS },
+	[RATE_LIMIT_IDS.ASIDE_WAITLIST]: { limit: 5, windowMs: 10 * MINUTE_MS },
 	[RATE_LIMIT_IDS.AUTH_PASSKEY]: { limit: 30, windowMs: MINUTE_MS },
 	[RATE_LIMIT_IDS.AUTH_GOOGLE_ONE_TAP]: { limit: 30, windowMs: MINUTE_MS },
 	[RATE_LIMIT_IDS.LOOM_DOWNLOAD]: { limit: 10, windowMs: MINUTE_MS },

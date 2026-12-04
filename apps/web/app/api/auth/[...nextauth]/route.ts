@@ -7,6 +7,7 @@ import {
 	isEmailCodeSendLimited,
 	isEmailCodeVerifyLimited,
 } from "@/lib/email-code-rate-limit";
+import { isRateLimited, RATE_LIMIT_IDS } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -47,9 +48,13 @@ async function emailCodeLimitResponse(
 	if (nextauth[0] === "signin" && request.method === "POST") {
 		const body = await readSignInBody(request);
 		const email = normalizeSignInEmail(body?.email);
-		if (!email || !(await isEmailCodeSendLimited(email, request.headers))) {
-			return null;
-		}
+		const limited =
+			Boolean(email) &&
+			((await isEmailCodeSendLimited(email as string, request.headers)) ||
+				(await isRateLimited(RATE_LIMIT_IDS.ASIDE_SIGNUP, {
+					headers: request.headers,
+				})));
+		if (!limited) return null;
 		const url = authErrorUrl("EmailSignin");
 		return body?.json
 			? NextResponse.json({ url }, { status: 429 })

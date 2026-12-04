@@ -2,6 +2,7 @@
 
 import type { Folder, Organisation, Video } from "@cap/web-domain";
 import { toast } from "sonner";
+import { getVideoCapStatus } from "@/actions/aside/video-cap";
 import { createVideoForServerProcessing } from "@/actions/video/create-for-processing";
 import { triggerVideoProcessing } from "@/actions/video/trigger-processing";
 import { EffectRuntime } from "@/lib/EffectRuntime";
@@ -27,15 +28,27 @@ export async function uploadVideoFile({
 	folderId,
 	orgId,
 	setUploadStatus,
+	onCapReached,
 }: {
 	file: File;
 	folderId?: Folder.FolderId;
 	orgId: Organisation.OrganisationId;
 	setUploadStatus: (state: UploadStatus | undefined) => void;
+	onCapReached?: () => void;
 }) {
 	if (!isSupportedVideoFile(file)) {
 		toast.error("Choose a video file.");
 		return false;
+	}
+
+	try {
+		if ((await getVideoCapStatus()).full) {
+			if (onCapReached) onCapReached();
+			else toast.error("Your library is full. Delete an aside to make room.");
+			return false;
+		}
+	} catch {
+		// The server checks again when the video is created.
 	}
 
 	try {

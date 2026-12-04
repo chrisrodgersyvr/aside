@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@cap/database";
+import { videoCapStatus } from "@cap/database/aside-limits";
 import { getCurrentUser } from "@cap/database/auth/session";
 import { nanoId } from "@cap/database/helpers";
 import { folders, videos, videoUploads } from "@cap/database/schema";
@@ -40,6 +41,10 @@ export async function createVideoForServerProcessing({
 	if (!user) throw new Error("Unauthorized");
 
 	await requireOrganizationAccess(user.id, orgId);
+	// The library stops people at the cap first; this is the backstop.
+	if ((await videoCapStatus(user.id)).full) {
+		throw new Error("Your library is full. Delete an aside to make room.");
+	}
 	if (folderId) {
 		const [folder] = await db()
 			.select({ id: folders.id })

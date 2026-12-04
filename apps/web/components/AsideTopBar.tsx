@@ -7,7 +7,7 @@ import { signOut } from "next-auth/react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { type CurrentUser, useCurrentUser } from "@/app/Layout/AuthContext";
 import { SignedImageUrl } from "@/components/SignedImageUrl";
-import { PRODUCT_NAME } from "@/lib/brand";
+import { CONTACT_EMAIL, PRODUCT_NAME } from "@/lib/brand";
 
 const LIBRARY_PATH = "/dashboard/caps";
 const SEARCH_ICON = "/aside/icons/search.svg";
@@ -163,7 +163,7 @@ function AccountMenu({ user }: { user: TopBarUser }) {
 			</PopoverTrigger>
 			<PopoverContent
 				align="end"
-				className="p-1.5 w-52 bg-white rounded-xl border border-[#e6ebdf] shadow-[0_12px_32px_-12px_rgba(13,42,27,0.25)]"
+				className="p-1.5 w-64 bg-white rounded-xl border border-[#e6ebdf] shadow-[0_12px_32px_-12px_rgba(13,42,27,0.25)]"
 			>
 				<Link
 					href="/dashboard/settings/account"
@@ -171,6 +171,20 @@ function AccountMenu({ user }: { user: TopBarUser }) {
 					onClick={() => setOpen(false)}
 				>
 					Settings
+				</Link>
+				<a
+					href={`mailto:${CONTACT_EMAIL}`}
+					className={itemClass}
+					onClick={() => setOpen(false)}
+				>
+					Request a feature or get help
+				</a>
+				<Link
+					href="/privacy"
+					className={itemClass}
+					onClick={() => setOpen(false)}
+				>
+					Privacy
 				</Link>
 				<button
 					type="button"

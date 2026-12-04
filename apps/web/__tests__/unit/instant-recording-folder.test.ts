@@ -166,3 +166,38 @@ describe("createInstantRecording folder placement", () => {
 		).toBe(false);
 	});
 });
+
+describe("createInstantRecording video cap", () => {
+	const capRows = (total: number) =>
+		mocks.query.mockImplementation(async (query: string) => ({
+			rows:
+				query.includes("count(") && query.includes("from `videos`")
+					? [[total]]
+					: query.includes("from `organizations`")
+						? mocks.organizationRows
+						: [],
+		}));
+
+	it("refuses a new recording once the caller owns ASIDE_VIDEO_CAP videos", async () => {
+		capRows(10);
+
+		const exit = await create(Option.none());
+
+		expect(failureTag(exit)).toBe(new Policy.PolicyDeniedError()._tag);
+		expect(mocks.writableAccess).not.toHaveBeenCalled();
+		expect(
+			mocks.query.mock.calls.some(([query]) =>
+				String(query).startsWith("insert"),
+			),
+		).toBe(false);
+	});
+
+	it("lets the recording through below the cap", async () => {
+		capRows(9);
+
+		const exit = await create(Option.none());
+
+		expect(failureTag(exit)).toBe("StorageReached");
+		expect(mocks.writableAccess).toHaveBeenCalledWith(user.id, orgId);
+	});
+});

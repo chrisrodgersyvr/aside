@@ -1,5 +1,6 @@
 import { serverEnv } from "@cap/env";
 import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { selfServeStatus, signupAllowlist } from "../aside-limits.ts";
 import { db } from "../index.ts";
 import { organizationInvites, users, videoViewerGrants } from "../schema.ts";
 
@@ -13,30 +14,21 @@ export function sessionMaxAgeSeconds() {
 	);
 }
 
-// With CAP_SIGNUP_MODE=invite-only nobody can create an account on their own.
-// An email may sign in when it already has an account, holds a pending,
-// unexpired organization invite, or holds a live viewer grant on a video
-// (the "specific people" link setting). CAP_SIGNUP_ALLOWLIST seeds the first
-// accounts.
-export async function mayUseInviteOnlySignIn(email: string) {
-	const normalized = email.trim().toLowerCase();
+// With CAP_SIGNUP_MODE=invite-only an email may sign in when it is on
+// CAP_SIGNUP_ALLOWLIST, already has an account, holds a pending, unexpired
+// organization invite, or holds a live viewer grant on a video (the "specific
+// people" link setting). Aside adds open signup on top: any other email may
+// create an account while fewer than ASIDE_SELF_SERVE_LIMIT self-serve
+// accounts exist. Past that the answer is "full" and the sign-in page offers
+// the waitlist.
+export type InviteOnlyDecision = "allowed" | "open-signup" | "full";
 
-	const allowlist = (serverEnv().CAP_SIGNUP_ALLOWLIST ?? "")
-		.split(",")
-		.map((entry) => entry.trim().toLowerCase())
-		.filter(Boolean);
-	if (allowlist.includes(normalized)) return true;
-
-	const [existing] = await db()
-		.select({ id: users.id })
-		.from(users)
-		.where(eq(users.email, normalized))
-		.limit(1);
-	if (existing) return true;
-
-	const [invite] = await db()
-		.select({ id: organizationInvites.id })
+async function hasPendingInvite(normalized: string, fromOwnersOnly: boolean) {
+	const owners = signupAllowlist();
+	const rows = await db()
+		.select({ invitedBy: users.email })
 		.from(organizationInvites)
+		.leftJoin(users, eq(users.id, organizationInvites.invitedByUserId))
 		.where(
 			and(
 				eq(sql`LOWER(${organizationInvites.invitedEmail})`, normalized),
@@ -47,8 +39,48 @@ export async function mayUseInviteOnlySignIn(email: string) {
 				),
 			),
 		)
+		.limit(20);
+	if (!fromOwnersOnly) return rows.length > 0;
+	return rows.some(
+		(row) => row.invitedBy && owners.includes(row.invitedBy.toLowerCase()),
+	);
+}
+
+// How a new account came in. Only the allowlist and invites sent by an
+// allowlisted account are "invite"; everything else counts as self-serve.
+// A failed lookup must not stop the account being made, so it falls back to
+// "self_serve", the answer that counts toward the limit.
+export async function signupSourceFor(
+	email: string,
+): Promise<"invite" | "self_serve"> {
+	const normalized = email.trim().toLowerCase();
+	if (signupAllowlist().includes(normalized)) return "invite";
+	try {
+		return (await hasPendingInvite(normalized, true)) ? "invite" : "self_serve";
+	} catch (error) {
+		console.warn(
+			"Could not read the signup source, counting as self-serve",
+			error,
+		);
+		return "self_serve";
+	}
+}
+
+export async function inviteOnlySignInDecision(
+	email: string,
+): Promise<InviteOnlyDecision> {
+	const normalized = email.trim().toLowerCase();
+
+	if (signupAllowlist().includes(normalized)) return "allowed";
+
+	const [existing] = await db()
+		.select({ id: users.id })
+		.from(users)
+		.where(eq(users.email, normalized))
 		.limit(1);
-	if (invite) return true;
+	if (existing) return "allowed";
+
+	if (await hasPendingInvite(normalized, false)) return "allowed";
 
 	const [grant] = await db()
 		.select({ id: videoViewerGrants.id })
@@ -60,5 +92,11 @@ export async function mayUseInviteOnlySignIn(email: string) {
 			),
 		)
 		.limit(1);
-	return Boolean(grant);
+	if (grant) return "allowed";
+
+	return (await selfServeStatus()).full ? "full" : "open-signup";
+}
+
+export async function mayUseInviteOnlySignIn(email: string) {
+	return (await inviteOnlySignInDecision(email)) !== "full";
 }

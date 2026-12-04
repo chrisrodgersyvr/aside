@@ -8,3 +8,11 @@ export const SOURCE_URL =
 	process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/CapSoftware/Cap";
 
 export const PRODUCT_TAGLINE = "Send video walkthroughs to anyone with a link.";
+
+// Where people ask for a feature or for help.
+export const CONTACT_EMAIL =
+	process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@sendaside.com";
+
+// Tips keep Aside free. Wherever Aside asks for money it also credits Cap.
+export const COFFEE_URL =
+	process.env.NEXT_PUBLIC_COFFEE_URL || "https://ko-fi.com/chris_rodgers";

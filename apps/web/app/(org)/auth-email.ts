@@ -4,8 +4,7 @@ import { signIn } from "next-auth/react";
 
 const emailCodeCooldownMs = 30000;
 const emailCodeRequestTimeoutMs = 20000;
-export const NOT_INVITED_MESSAGE =
-	"This email is not on the invite list. Ask whoever runs this Aside.";
+export const NOT_INVITED_MESSAGE = "This email can't be used to sign in here.";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type RequestEmailCodeOptions = {
@@ -41,6 +40,11 @@ export async function requestEmailCode({
 
 	if (response?.ok && !response?.error) {
 		return { email: normalizedEmail, error: null };
+	}
+
+	// Open signup has no spots left and this email has no account or invite.
+	if (response?.error === "AsideFull") {
+		return { email: null, error: null, full: true as const };
 	}
 
 	if (response?.error === "SignupBlocked") {

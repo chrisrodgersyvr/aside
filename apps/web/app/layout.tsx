@@ -3,6 +3,7 @@ import { buildEnv } from "@cap/env";
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
 import type { PropsWithChildren } from "react";
+import { AsideUpdateBar } from "@/components/AsideUpdateBar";
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/brand";
 
 const displayFont = Bricolage_Grotesque({
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
 			</head>
 			<body>
 				<main className="w-full">{children}</main>
+				<AsideUpdateBar />
 			</body>
 		</html>
 	);

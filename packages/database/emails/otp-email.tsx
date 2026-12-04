@@ -72,6 +72,12 @@ export function OTPEmail({
 				The code expires in 10 minutes. If you did not ask for it, ignore this
 				email.
 			</Text>
+			<Text style={mutedText}>
+				How Aside handles your videos:{" "}
+				<a href="https://sendaside.com/privacy" style={{ color: GREEN }}>
+					sendaside.com/privacy
+				</a>
+			</Text>
 		</EmailPage>
 	);
 }

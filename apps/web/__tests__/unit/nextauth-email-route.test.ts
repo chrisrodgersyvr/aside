@@ -27,6 +27,13 @@ vi.mock("@/lib/rate-limit", async (importOriginal) => ({
 	isRateLimited: mocks.isRateLimited,
 }));
 
+// Sign-in code requests also pass Aside's per-address limit; the per-email
+// assertions below look at the per-email rule only.
+const sendCalls = () =>
+	mocks.isRateLimited.mock.calls.filter(
+		([ruleId]) => ruleId === "rl_auth_otp_send",
+	);
+
 function context(...nextauth: string[]): RouteContext {
 	return { params: Promise.resolve({ nextauth }) };
 }
@@ -71,8 +78,8 @@ describe("email sign-in requests", () => {
 		expect(new URLSearchParams(body.body).get("email")).toBe(
 			"person@example.com",
 		);
-		expect(mocks.isRateLimited).toHaveBeenCalledTimes(1);
-		const [ruleId, opts] = mocks.isRateLimited.mock.calls[0] ?? [];
+		expect(sendCalls()).toHaveLength(1);
+		const [ruleId, opts] = sendCalls()[0] ?? [];
 		expect(ruleId).toBe("rl_auth_otp_send");
 		expect((opts as { key: string }).key).toMatch(
 			/^email-code-send:[0-9a-f]{64}$/,
@@ -83,7 +90,7 @@ describe("email sign-in requests", () => {
 		await POST(emailSignIn(" Person@Example.COM "), context("signin", "email"));
 		await POST(emailSignIn("person@example.com"), context("signin", "email"));
 
-		const [first, second] = mocks.isRateLimited.mock.calls.map(
+		const [first, second] = sendCalls().map(
 			([, opts]) => (opts as { key: string }).key,
 		);
 		expect(second).toBe(first);
@@ -96,9 +103,7 @@ describe("email sign-in requests", () => {
 		);
 		await POST(emailSignIn("person@example.com"), context("signin", "email"));
 
-		const keys = mocks.isRateLimited.mock.calls.map(
-			([, opts]) => (opts as { key: string }).key,
-		);
+		const keys = sendCalls().map(([, opts]) => (opts as { key: string }).key);
 		expect(keys).toHaveLength(2);
 		expect(keys[1]).toBe(keys[0]);
 	});
@@ -115,6 +120,20 @@ describe("email sign-in requests", () => {
 		expect(mocks.nextAuth).not.toHaveBeenCalled();
 		const { url } = (await response.json()) as { url: string };
 		expect(new URL(url).searchParams.get("error")).toBe("EmailSignin");
+	});
+
+	it("refuses a code when the client address is over the signup limit", async () => {
+		mocks.isRateLimited.mockImplementation(
+			async (ruleId) => ruleId === "rl_aside_signup",
+		);
+
+		const response = await POST(
+			emailSignIn("person@example.com"),
+			context("signin", "email"),
+		);
+
+		expect(response.status).toBe(429);
+		expect(mocks.nextAuth).not.toHaveBeenCalled();
 	});
 
 	it("redirects non-JSON requests to the error page when limited", async () => {
