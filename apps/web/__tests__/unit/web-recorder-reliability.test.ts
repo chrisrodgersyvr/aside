@@ -237,7 +237,10 @@ describe("web recording upload recovery", () => {
 				selectedMicId: "mic",
 				micEnabled,
 				recordingMode,
-				selectedCameraId: "camera",
+				// Camera off for screen modes: with a camera on, a tab or window
+				// recording also opens the camera to bake in the face circle
+				// (covered by the camera compositor tests and the end to end run).
+				selectedCameraId: recordingMode === "camera" ? "camera" : null,
 			});
 			return recorder.isMicrophoneUnavailable
 				? createElement(MicrophoneUnavailablePrompt, {

@@ -33,11 +33,36 @@ export type RecordingPipeline =
 			supportsProgressiveUpload: false;
 	  };
 
+const BITS_AT_1080P = 8_000_000;
+const PIXELS_1080P = 1920 * 1080;
+
+/**
+ * Video bitrate that scales with the picture: about 8 Mbps at 1080p and
+ * 16 Mbps at 4K (square root of the pixel ratio), never below 2.5 Mbps.
+ */
+export const recordingVideoBitrate = (
+	width?: number | null,
+	height?: number | null,
+) => {
+	if (!width || !height || width <= 0 || height <= 0) return BITS_AT_1080P;
+	const bits = BITS_AT_1080P * Math.sqrt((width * height) / PIXELS_1080P);
+	return Math.round(Math.min(16_000_000, Math.max(2_500_000, bits)));
+};
+
 export const getMediaRecorderOptions = (
 	mimeType: string,
+	dimensions?: { width?: number | null; height?: number | null },
 ): MediaRecorderOptions & { videoKeyFrameIntervalDuration: number } => ({
 	mimeType,
 	videoKeyFrameIntervalDuration: 2_000,
+	...(dimensions
+		? {
+				videoBitsPerSecond: recordingVideoBitrate(
+					dimensions.width,
+					dimensions.height,
+				),
+			}
+		: {}),
 });
 
 export const detectCapabilities = (): RecorderCapabilities => {

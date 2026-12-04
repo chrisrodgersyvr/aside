@@ -5,6 +5,8 @@ export const useStreamManagement = () => {
 	const cameraStreamRef = useRef<MediaStream | null>(null);
 	const micStreamRef = useRef<MediaStream | null>(null);
 	const mixedStreamRef = useRef<MediaStream | null>(null);
+	// Stops the camera circle compositor, when one is baking the face in.
+	const compositorStopRef = useRef<(() => void) | null>(null);
 	const audioContextRef = useRef<AudioContext | null>(null);
 	const videoRef = useRef<HTMLVideoElement | null>(null);
 	const detectionTimeoutsRef = useRef<number[]>([]);
@@ -32,6 +34,14 @@ export const useStreamManagement = () => {
 				track.stop();
 			});
 		};
+		if (compositorStopRef.current) {
+			try {
+				compositorStopRef.current();
+			} catch {
+				/* ignore */
+			}
+			compositorStopRef.current = null;
+		}
 		stopTracks(displayStreamRef.current);
 		stopTracks(cameraStreamRef.current);
 		stopTracks(micStreamRef.current);
@@ -56,6 +66,7 @@ export const useStreamManagement = () => {
 		cameraStreamRef,
 		micStreamRef,
 		mixedStreamRef,
+		compositorStopRef,
 		audioContextRef,
 		videoRef,
 		detectionTimeoutsRef,

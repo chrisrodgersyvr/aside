@@ -2283,6 +2283,10 @@ export function buildProcessVideoArgs(input: ProcessVideoArgsInput): string[] {
 		if (input.videoCodec === "vp8" || input.videoCodec === "vp9") {
 			// Reordered B-frames can make MP4 duration exclude the tail of sparse browser captures.
 			ffmpegArgs.push("-bf", "0");
+			// Browser WebM reports a nominal 1000 fps. Without this the MP4 muxer
+			// runs at constant rate and repeats each frame to fill 1000 a second,
+			// which made a 2 minute recording 120,000 frames and slow to save.
+			ffmpegArgs.push("-fps_mode:v", "passthrough");
 		}
 	} else {
 		ffmpegArgs.push("-c:v", "copy");

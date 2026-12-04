@@ -12,6 +12,8 @@ export interface VideoMetadata {
 		at: string;
 	};
 	freePlanUploadOpenUntil?: string;
+	/** Recorded with the camera circle baked into the frames. */
+	cameraCircle?: boolean;
 	loomImportRun?: {
 		runId: string;
 		dispatch: "pending" | "accepted" | "rejected" | "uncertain";

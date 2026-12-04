@@ -416,6 +416,11 @@ async function processVideoOnMediaServer(
 
 	await startMediaServerProcessJob(mediaServerUrl, {
 		audioLevels: video.source.type === "webMP4",
+		// Browser recordings keep their native resolution up to 4K; the media
+		// server would otherwise scale them down to 1920x1080.
+		...(video.source.type === "webMP4"
+			? { maxWidth: 3840, maxHeight: 3840 }
+			: {}),
 		videoId,
 		userId,
 		videoUrl: rawVideoUrl,

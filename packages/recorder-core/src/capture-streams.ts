@@ -54,6 +54,54 @@ export const acquireCameraWithMicStream = (input: {
 		audio: micAudioConstraints(input.micId),
 	});
 
+/** Largest capture we ask for: 4K UHD. */
+export const MAX_DISPLAY_CAPTURE = { width: 3840, height: 2160 } as const;
+
+/**
+ * Ask for the display at its native device pixels (a Retina laptop is about
+ * 3024x1964), capped at 4K, instead of the old 1920x1080 ideal that made the
+ * browser downscale. Falls back to the 1080p defaults outside a browser.
+ */
+export const nativeDisplayVideoConstraints = (
+	screenInfo: {
+		width: number;
+		height: number;
+		devicePixelRatio: number;
+	} | null = typeof window !== "undefined" && window.screen
+		? {
+				width: window.screen.width,
+				height: window.screen.height,
+				devicePixelRatio: window.devicePixelRatio || 1,
+			}
+		: null,
+): MediaTrackConstraints => {
+	if (!screenInfo || !(screenInfo.width > 0) || !(screenInfo.height > 0)) {
+		return DISPLAY_MEDIA_VIDEO_CONSTRAINTS;
+	}
+	const ratio = Math.max(1, screenInfo.devicePixelRatio || 1);
+	let width = Math.round(screenInfo.width * ratio);
+	let height = Math.round(screenInfo.height * ratio);
+	const scale = Math.min(
+		1,
+		MAX_DISPLAY_CAPTURE.width / Math.max(width, height),
+		MAX_DISPLAY_CAPTURE.height / Math.min(width, height),
+	);
+	width = Math.round(width * scale);
+	height = Math.round(height * scale);
+	const landscape = width >= height;
+	return {
+		frameRate: { ideal: 30 },
+		width: {
+			ideal: width,
+			max: landscape ? MAX_DISPLAY_CAPTURE.width : MAX_DISPLAY_CAPTURE.height,
+		},
+		height: {
+			ideal: height,
+			max: landscape ? MAX_DISPLAY_CAPTURE.height : MAX_DISPLAY_CAPTURE.width,
+		},
+	};
+};
+
 export interface AcquireDisplayStreamOptions {
 	/**
 	 * Preferred surface to steer the browser picker toward; omit for the
@@ -83,7 +131,7 @@ export const acquireDisplayStream = async ({
 	const videoConstraints: MediaTrackConstraints & {
 		displaySurface?: DisplaySurfacePreference;
 	} = {
-		...DISPLAY_MEDIA_VIDEO_CONSTRAINTS,
+		...nativeDisplayVideoConstraints(),
 		// undefined dictionary members are treated as absent by the constraint
 		// algorithm, so the generic-picker path adds no surface preference.
 		displaySurface: desiredSurface ?? undefined,

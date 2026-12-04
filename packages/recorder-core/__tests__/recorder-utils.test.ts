@@ -1,6 +1,8 @@
 import {
 	describeRecordingCodecs,
+	getMediaRecorderOptions,
 	goToShareUrl,
+	recordingVideoBitrate,
 	selectRecordingPipelineFromSupport,
 	shouldPreferStreamingUpload,
 } from "@cap/recorder-core/recorder-utils";
@@ -180,5 +182,31 @@ describe("goToShareUrl", () => {
 		expect(goToShareUrl(null)).toBe(false);
 		expect(goToShareUrl(undefined)).toBe(false);
 		expect(goToShareUrl("")).toBe(false);
+	});
+});
+
+describe("recordingVideoBitrate", () => {
+	it("is about 8 Mbps at 1080p and 16 Mbps at 4K", () => {
+		expect(recordingVideoBitrate(1920, 1080)).toBe(8_000_000);
+		expect(recordingVideoBitrate(3840, 2160)).toBe(16_000_000);
+	});
+
+	it("scales between and clamps at both ends", () => {
+		const retina = recordingVideoBitrate(3024, 1964);
+		expect(retina).toBeGreaterThan(8_000_000);
+		expect(retina).toBeLessThan(16_000_000);
+		expect(recordingVideoBitrate(7680, 4320)).toBe(16_000_000);
+		expect(recordingVideoBitrate(320, 240)).toBe(2_500_000);
+		expect(recordingVideoBitrate(undefined, undefined)).toBe(8_000_000);
+	});
+
+	it("is passed to MediaRecorder only when dimensions are given", () => {
+		expect(
+			getMediaRecorderOptions("video/webm", { width: 3840, height: 2160 })
+				.videoBitsPerSecond,
+		).toBe(16_000_000);
+		expect(getMediaRecorderOptions("video/webm").videoBitsPerSecond).toBe(
+			undefined,
+		);
 	});
 });

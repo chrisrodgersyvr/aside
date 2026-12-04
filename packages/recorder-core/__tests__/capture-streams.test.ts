@@ -5,6 +5,7 @@ import {
 	createAudioMixer,
 	getCaptureErrorMessage,
 	micAudioConstraints,
+	nativeDisplayVideoConstraints,
 } from "../src/capture-streams";
 
 const domError = (name: string) => new DOMException(name, name);
@@ -304,12 +305,50 @@ describe("getCaptureErrorMessage", () => {
 	it("maps busy devices to the NotReadable guidance", () => {
 		expect(
 			getCaptureErrorMessage(domError("NotReadableError"), "camera"),
-		).toContain("couldn't start the selected camera");
+		).toContain("The camera would not start");
 	});
 
 	it("falls back to the generic message for unknown errors", () => {
 		expect(getCaptureErrorMessage(new Error("boom"), "display")).toContain(
 			"Could not start recording",
 		);
+	});
+});
+
+describe("nativeDisplayVideoConstraints", () => {
+	it("asks for the device pixels of a Retina laptop", () => {
+		const c = nativeDisplayVideoConstraints({
+			width: 1512,
+			height: 982,
+			devicePixelRatio: 2,
+		});
+		expect(c.width).toEqual({ ideal: 3024, max: 3840 });
+		expect(c.height).toEqual({ ideal: 1964, max: 2160 });
+		expect(c.frameRate).toEqual({ ideal: 30 });
+	});
+
+	it("caps a 5K screen at 4K, keeping the shape", () => {
+		const c = nativeDisplayVideoConstraints({
+			width: 2560,
+			height: 1440,
+			devicePixelRatio: 2,
+		});
+		expect(c.width).toEqual({ ideal: 3840, max: 3840 });
+		expect(c.height).toEqual({ ideal: 2160, max: 2160 });
+	});
+
+	it("keeps a plain 1080p screen at 1080p", () => {
+		const c = nativeDisplayVideoConstraints({
+			width: 1920,
+			height: 1080,
+			devicePixelRatio: 1,
+		});
+		expect(c.width).toEqual({ ideal: 1920, max: 3840 });
+		expect(c.height).toEqual({ ideal: 1080, max: 2160 });
+	});
+
+	it("falls back to the 1080p defaults without screen info", () => {
+		const c = nativeDisplayVideoConstraints(null);
+		expect(c.width).toEqual({ ideal: 1920 });
 	});
 });

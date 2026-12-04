@@ -329,6 +329,10 @@ app.post(
 										videoId: video.id,
 										userId: user.id,
 										inputExtension: `.${subpath.slice("raw-upload.".length)}`,
+										// Same size limit the process job asks for, so the
+										// prefetched encode matches it.
+										maxWidth: 3840,
+										maxHeight: 3840,
 										...urls,
 									}),
 								)

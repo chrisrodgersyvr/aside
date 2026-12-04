@@ -70,6 +70,8 @@ export async function requestProgressivePrefetch(body: {
 	videoId: string;
 	userId: string;
 	inputExtension: string;
+	maxWidth?: number;
+	maxHeight?: number;
 	partUrls: string[];
 	outputPresignedUrl: string;
 	manifestPresignedUrl: string;

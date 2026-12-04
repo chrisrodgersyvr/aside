@@ -48,6 +48,8 @@ import {
 	removeRecoveredRecordingSpoolFromCache,
 	resetRecoveredRecordingSpoolsCache,
 } from "./recovered-recording-cache";
+import { markCameraCircle } from "@/actions/videos/camera-circle";
+import { createCameraCompositor, shouldBakeCamera } from "./camera-compositor";
 import { useMediaRecorderSetup } from "./useMediaRecorderSetup";
 import { useRecordingTimer } from "./useRecordingTimer";
 import { useStreamManagement } from "./useStreamManagement";
@@ -160,6 +162,7 @@ export const useWebRecorder = ({
 		cameraStreamRef,
 		micStreamRef,
 		mixedStreamRef,
+		compositorStopRef,
 		detectionTimeoutsRef,
 		detectionCleanupRef,
 		cleanupStreams,
@@ -941,6 +944,52 @@ export const useWebRecorder = ({
 						: undefined,
 			};
 
+			// Camera on with a tab or window: bake the face circle into the
+			// recorded frames, since that capture never shows the Aside page.
+			let recordedVideoTracks = videoStream.getVideoTracks();
+			let cameraBaked = false;
+			if (
+				recordingMode !== "camera" &&
+				selectedCameraId &&
+				firstTrack &&
+				shouldBakeCamera(
+					(settings as { displaySurface?: string } | undefined)
+						?.displaySurface,
+				)
+			) {
+				try {
+					const cameraStream = await acquireCameraStream(selectedCameraId);
+					assertSetupActive();
+					cameraStreamRef.current = cameraStream;
+					const cameraTrack = cameraStream.getVideoTracks()[0];
+					const compositor = cameraTrack
+						? await createCameraCompositor({
+								screenTrack: firstTrack,
+								cameraTrack,
+								width: settings?.width || 1920,
+								height: settings?.height || 1080,
+							})
+						: null;
+					assertSetupActive();
+					if (compositor) {
+						compositorStopRef.current = compositor.stop;
+						recordedVideoTracks = [compositor.track];
+						cameraBaked = true;
+					}
+				} catch (cameraError) {
+					if (
+						cameraError instanceof DOMException &&
+						cameraError.name === "AbortError"
+					) {
+						throw cameraError;
+					}
+					console.warn("Camera circle unavailable", cameraError);
+					toast.warning(
+						"The camera would not start, so this recording is screen only.",
+					);
+				}
+			}
+
 			let micStream: MediaStream | null = null;
 			if (micEnabled && selectedMicId) {
 				try {
@@ -980,7 +1029,7 @@ export const useWebRecorder = ({
 
 			assertSetupActive();
 			const mixedStream = new MediaStream([
-				...videoStream.getVideoTracks(),
+				...recordedVideoTracks,
 				...audioTracks,
 			]);
 
@@ -1028,6 +1077,13 @@ export const useWebRecorder = ({
 				};
 				videoCreationRef.current = creationResult;
 				setVideoId(creation.id);
+				if (cameraBaked) {
+					// The viewer hides its avatar bubble for these videos, so the
+					// baked circle is not covered by a second face.
+					markCameraCircle(creation.id).catch((error) => {
+						console.warn("Could not mark the camera circle", error);
+					});
+				}
 				pendingInstantVideoIdRef.current = creation.id;
 				assertSetupActive();
 			}
@@ -1081,7 +1137,7 @@ export const useWebRecorder = ({
 			setCountdown(null);
 			const recorder = new MediaRecorder(
 				mixedStream,
-				getMediaRecorderOptions(pipeline.mimeType),
+				getMediaRecorderOptions(pipeline.mimeType, dimensionsRef.current),
 			);
 			recorder.ondataavailable = handleRecorderDataAvailable;
 			recorder.onstop = onRecorderStop;
