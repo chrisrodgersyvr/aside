@@ -15,4 +15,4 @@ export const CONTACT_EMAIL =
 
 // Tips keep Aside free. Wherever Aside asks for money it also credits Cap.
 export const COFFEE_URL =
-	process.env.NEXT_PUBLIC_COFFEE_URL || "https://ko-fi.com/chris_rodgers";
+	process.env.NEXT_PUBLIC_COFFEE_URL || "https://ko-fi.com/chrisrodgersyvr";
