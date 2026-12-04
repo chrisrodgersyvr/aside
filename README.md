@@ -1,3 +1,27 @@
+<h1 align="center">Aside</h1>
+
+<p align="center"><strong>Shoot a walkthrough. Send it to a collaborator. That's it.</strong></p>
+
+<p align="center"><a href="https://sendaside.com">sendaside.com</a></p>
+
+- **Fewer videos.** Ten asides at a time. No giant library to manage.
+- **Not forever.** Every aside deletes itself after 14 days.
+- **Zero setup.** Sign in with your email, record in the browser, copy the link.
+- **No extras.** Record, transcript, share. Nothing else to learn.
+
+![Library](docs/screenshots/02-library.png)
+![A shared aside with its transcript](docs/screenshots/04-share.png)
+![Recorder](docs/screenshots/03-recorder.png)
+![Sign in](docs/screenshots/01-sign-in.png)
+
+## Why Aside, and how it differs from Cap
+
+Aside is built on [Cap](https://github.com/CapSoftware/Cap), the open source screen recorder, under AGPL-3.0. Cap is a full product for teams: a desktop app, editing, a permanent library, integrations. Aside cuts that down to one job: a quick walkthrough for one person, sent from the browser, gone in two weeks. If you want everything, use Cap. If you want to explain something and move on, use Aside.
+
+---
+
+*Cap's original README follows.*
+
 <p align="center">
 	<img width="150" height="150" src="https://github.com/CapSoftware/Cap/blob/main/apps/desktop-gpui/icons/Square310x310Logo.png" alt="Cap logo">
 </p>
