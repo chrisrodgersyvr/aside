@@ -65,7 +65,12 @@ export const ShareVideo = forwardRef<
 			<div className="relative h-full">
 				<CapVideoPlayer
 					videoId={data.id}
-					mediaPlayerClassName="w-full h-full max-w-full max-h-full overflow-visible rounded-2xl"
+					// One clip for everything. The no-op mask makes Chrome flatten the
+					// video, poster, controls bar and gradient into one surface before the
+					// clip-path cuts the rounded corners; without it each composited layer
+					// was clipped on its own and the video showed through as a thin light
+					// arc at both bottom corners.
+					mediaPlayerClassName="w-full h-full max-w-full max-h-full isolate rounded-2xl bg-transparent [clip-path:inset(0_round_1rem)] [mask-image:linear-gradient(#000,#000)] data-[state=fullscreen]:rounded-none data-[state=fullscreen]:[clip-path:none] data-[state=fullscreen]:[mask-image:none] [&_video]:rounded-none"
 					videoSrc={videoSrc}
 					rawFallbackSrc={rawFallbackSrc}
 					initialPlaybackUrl={initialPlaybackUrl}

@@ -257,8 +257,9 @@ async function AuthorizedContent({
 		? summarizeSharing(await getVideoSharing(videoId))
 		: null;
 
+	// Wider than the 1280px shell, so the video gets YouTube-like width.
 	return (
-		<div className="flex flex-col flex-1 mx-auto w-full max-w-[1280px]">
+		<div className="flex flex-col flex-1 mx-auto w-full max-w-[1800px]">
 			<Share
 				header={
 					<ShareHeader

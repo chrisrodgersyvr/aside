@@ -953,7 +953,7 @@ export function CapVideoPlayer({
 					crossOrigin={
 						resolvedSrc.data.supportsCrossOrigin ? "anonymous" : undefined
 					}
-					className="object-contain rounded-2xl size-full"
+					className="object-contain size-full"
 					playsInline
 					autoPlay={autoplay}
 					muted={muted || undefined}
@@ -1026,7 +1026,7 @@ export function CapVideoPlayer({
 			<MediaPlayerVolumeIndicator />
 			<MediaPlayerControls
 				className={clsx(
-					"flex-col items-start gap-1 px-4 pt-3 pb-2 bg-[var(--aside-green)] rounded-b-2xl [:fullscreen_&]:px-8 [:fullscreen_&]:pb-4",
+					"flex-col items-start gap-1 px-4 pt-3 pb-2 bg-[var(--aside-green)] [:fullscreen_&]:px-8 [:fullscreen_&]:pb-4",
 				)}
 				isUploadingOrFailed={blockPlaybackControls}
 			>

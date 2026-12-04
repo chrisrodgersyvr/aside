@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import clsx from "clsx";
 import { useTranscript } from "hooks/use-transcript";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
@@ -97,6 +98,11 @@ export const Share = ({
 		};
 	}, [searchParams, handleSeek]);
 
+	// Recorded with the camera circle in the frames: no avatar on top of it.
+	const cameraCircle = Boolean(
+		(data.metadata as { cameraCircle?: boolean } | null)?.cameraCircle,
+	);
+
 	const aspect =
 		data.width && data.height && data.height > 0
 			? Math.max(data.width / data.height, 1.2)
@@ -106,10 +112,15 @@ export const Share = ({
 		<>
 			<ShareTopBar />
 			{header}
-			<div className="grid gap-6 px-4 pb-8 mb-6 sm:px-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
-				<div className="relative rounded-3xl aside-grain bg-[var(--aside-green)] p-4 pb-10 mb-8 sm:mb-0 sm:p-12">
+			<div className="grid gap-6 px-4 pb-8 mb-6 sm:px-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+				<div
+					className={clsx(
+						"relative rounded-3xl aside-grain bg-[var(--aside-green)] p-2 sm:mb-0",
+						cameraCircle ? "mb-0" : "pb-10 mb-8 sm:pb-2",
+					)}
+				>
 					<div
-						className="relative rounded-2xl bg-[#07170E]"
+						className="relative isolate rounded-2xl bg-[var(--aside-green)]"
 						style={{ aspectRatio: aspect }}
 					>
 						<ShareVideo
@@ -120,6 +131,7 @@ export const Share = ({
 							ref={playerRef}
 						/>
 					</div>
+					{!cameraCircle && (
 					<div
 						className="aside-face left-4 bottom-0 size-[72px] translate-y-1/2 shadow-[0_0_0_4px_var(--aside-page)] sm:-left-6 sm:top-[55%] sm:bottom-auto sm:translate-y-0 sm:size-24"
 						aria-hidden
@@ -131,6 +143,7 @@ export const Share = ({
 							letterClass="aside-display text-3xl sm:text-5xl"
 						/>
 					</div>
+					)}
 				</div>
 				<aside className="relative">
 					<div className="flex flex-col max-h-[480px] lg:absolute lg:inset-x-0 lg:top-0 lg:max-h-full">
